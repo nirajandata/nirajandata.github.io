@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0D161F" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F3F4F0" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Lexicon — Personal vocabulary trainer with zero-setup tests, SM-2 spaced repetition, notes, and US/UK pronunciation.">
+  <meta name="description" content="Lexicon — Dynamic API-powered vocabulary trainer with zero-setup live tests, custom API keys, synonyms, SM-2 spaced repetition, and US/UK pronunciation.">
   <title>Lexicon · Grammar &amp; Vocabulary</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Erect%7Bfill:%23F3F4F0%7Dtext%7Bfill:%232240C4%7D@media(prefers-color-scheme:dark)%7Brect%7Bfill:%230D161F%7Dtext%7Bfill:%2395AAFF%7D%7D%3C/style%3E%3Crect width='32' height='32' rx='6'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='ui-monospace,monospace' font-size='16' font-weight='600'%3Eλx%3C/text%3E%3C/svg%3E">
@@ -46,7 +46,7 @@
       --amber: #9E6300;
       --amber-soft: rgba(158, 99, 0, 0.11);
       --grid-line: rgba(19, 29, 38, 0.032);
-      --shadow: 0 14px 36px rgba(19, 29, 38, 0.08);
+      --shadow: 0 14px 36px rgba(19, 29, 38, 0.1);
 
       --serif: "Source Serif 4", Georgia, serif;
       --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -73,7 +73,7 @@
       --amber: #F2C879;
       --amber-soft: rgba(242, 200, 121, 0.12);
       --grid-line: rgba(229, 235, 239, 0.028);
-      --shadow: 0 18px 46px rgba(0, 0, 0, 0.36);
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.4);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -96,7 +96,7 @@
         --amber: #F2C879;
         --amber-soft: rgba(242, 200, 121, 0.12);
         --grid-line: rgba(229, 235, 239, 0.028);
-        --shadow: 0 18px 46px rgba(0, 0, 0, 0.36);
+        --shadow: 0 18px 46px rgba(0, 0, 0, 0.4);
       }
     }
 
@@ -135,7 +135,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--line);
@@ -202,6 +202,13 @@
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 500;
+    }
+    .api-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
     }
 
     /* Navigation Tabs */
@@ -271,7 +278,7 @@
       margin: 10px 0 12px;
     }
     .hero h1 em { font-style: italic; color: var(--accent); }
-    .hero p { color: var(--muted); margin: 0 auto 20px; max-width: 560px; font-size: 15.5px; }
+    .hero p { color: var(--muted); margin: 0 auto 20px; max-width: 580px; font-size: 15.5px; }
 
     .search {
       display: flex;
@@ -349,7 +356,7 @@
       color: var(--muted);
       font-size: 11.5px;
     }
-    .suggestion-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+    .suggestion-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; min-height: 32px; }
     .suggestion-word {
       border: 1px solid var(--line);
       background: var(--panel);
@@ -391,7 +398,7 @@
     }
     .empty-icon { font-family: var(--mono); font-size: 28px; color: var(--accent); margin-bottom: 8px; }
     .empty h2 { font-family: var(--serif); font-weight: 400; color: var(--text); font-size: 22px; margin: 0 0 6px; }
-    .empty p { margin: 0 auto 16px; max-width: 400px; font-size: 14.5px; }
+    .empty p { margin: 0 auto 16px; max-width: 420px; font-size: 14.5px; }
     .empty-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 
     /* Word Card */
@@ -416,6 +423,11 @@
     }
     .mastery-tag.known { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
     .mastery-tag.remember { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+    .source-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--faint);
+    }
 
     .phonetic {
       font-family: var(--mono);
@@ -471,18 +483,35 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
-    .synonyms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+
+    .rel-block { margin-top: 18px; }
+    .rel-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rel-label small { color: var(--faint); font-weight: 400; text-transform: none; letter-spacing: 0; }
+    .synonyms { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
       border: 1px solid var(--line);
-      color: var(--muted);
+      color: var(--text);
       border-radius: 5px;
-      padding: 3px 9px;
+      padding: 4px 10px;
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: 12px;
       background: var(--panel3);
       cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
     }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .chip.ant:hover { border-color: var(--err); color: var(--err); background: var(--err-soft); }
 
     .word-actions { display: flex; gap: 9px; margin-top: 20px; flex-wrap: wrap; }
     .action {
@@ -627,6 +656,8 @@
       margin: 2px 0;
     }
     .flashcard p { color: var(--muted); max-width: 480px; margin: 0; font-size: 13.5px; }
+    .syn-inline { margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .syn-inline b { color: var(--accent); font-weight: 500; }
     .rating-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
     .rate {
       border-radius: 7px;
@@ -650,17 +681,17 @@
     .bottom-note { margin-top: 18px; text-align: center; font-family: var(--mono); color: var(--faint); font-size: 11px; }
 
     /* Quiz / Take Test Box */
-    .quiz-box { max-width: 780px; margin: 14px auto; }
+    .quiz-box { max-width: 800px; margin: 14px auto; }
     .quiz-config {
       display: grid;
-      gap: 16px;
+      gap: 14px;
       margin-bottom: 18px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--line);
     }
     .config-row {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
     }
     .config-field label {
@@ -679,7 +710,7 @@
       border-radius: 6px;
       background: var(--panel3);
       font-family: var(--mono);
-      font-size: 12.5px;
+      font-size: 12px;
     }
     .question-counter {
       display: flex;
@@ -711,7 +742,7 @@
       font-size: 13px;
       color: var(--accent);
       margin: 0 0 12px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
     .recall-form { display: flex; gap: 8px; flex-wrap: wrap; }
     .recall-form input {
@@ -758,7 +789,7 @@
 
     .missed-list {
       margin: 18px auto 0;
-      max-width: 540px;
+      max-width: 600px;
       text-align: left;
       border: 1px solid var(--line);
       border-radius: 8px;
@@ -767,14 +798,14 @@
     }
     .missed-list h4 { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
     .missed-item {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 8.5rem 1fr;
       gap: 10px;
-      padding: 6px 0;
+      padding: 7px 0;
       border-top: 1px solid var(--line);
       font-size: 13px;
     }
-    .missed-item strong { font-family: var(--serif); font-size: 15px; }
+    .missed-item strong { font-family: var(--serif); font-size: 15.5px; }
 
     /* Library Table */
     .library-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
@@ -813,7 +844,80 @@
       font-size: 16px;
       font-weight: 600;
     }
+    .lib-syns { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
     .empty-row { color: var(--muted); text-align: center !important; padding: 28px !important; }
+
+    /* API Keys & Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(9, 15, 22, 0.6);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: 100%;
+      max-width: 36rem;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 22px; }
+    .form-grid { display: grid; gap: 12px; }
+    .field label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .provider-help {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 9px 11px;
+      background: var(--panel);
+      border-left: 2px solid var(--accent);
+      border-radius: 0 5px 5px 0;
+    }
+    .modal-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     /* Toast */
     .toast {
@@ -831,10 +935,13 @@
       font-size: 12px;
       box-shadow: var(--shadow);
       transition: opacity 0.2s, transform 0.2s;
-      z-index: 50;
+      z-index: 80;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    @media (max-width: 920px) {
+      .config-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 880px) {
       .grid { grid-template-columns: 1fr; }
       .side { grid-template-columns: 1fr 1fr; }
@@ -842,7 +949,7 @@
     }
     @media (max-width: 600px) {
       .side { grid-template-columns: 1fr; }
-      .editor-row, .config-row { grid-template-columns: 1fr; }
+      .editor-row, .config-row, .missed-item { grid-template-columns: 1fr; }
       .rating-row { grid-template-columns: repeat(2, 1fr); }
       .search { flex-wrap: wrap; }
       .search .primary { width: 100%; }
@@ -860,7 +967,11 @@
       <div class="brand"><span class="logo">λ</span> lexicon<span style="color:var(--accent)">/grammar</span></div>
     </div>
     <div class="top-right">
-      <button class="icon-btn quick-test-btn" id="quickTakeTest" type="button">Take Test (No Data) →</button>
+      <button class="icon-btn quick-test-btn" id="quickTakeTest" type="button">Take Test (Fresh API) →</button>
+      <button class="icon-btn" id="apiModalBtn" type="button" title="Configure dictionary API keys & endpoints">
+        <span class="api-dot" aria-hidden="true"></span>
+        <span id="apiProviderBadge">api: keyless</span>
+      </button>
       <span class="pill-stat">🔥 <b id="streakCount">0</b> day streak</span>
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme">
         <span id="themeIcon" aria-hidden="true">◐</span>
@@ -879,11 +990,11 @@
   <!-- DISCOVER PAGE -->
   <section class="page active" id="page-discover">
     <section class="hero">
-      <div class="eyebrow">// vocabulary &amp; spaced repetition workbench</div>
+      <div class="eyebrow">// live api vocabulary, synonyms &amp; spaced repetition</div>
       <h1>Make words <em>stick.</em></h1>
-      <p>Look up any word, compare US and UK pronunciation, or jump straight into a test with zero setup.</p>
+      <p>Every lookup, suggestion, and test pulls fresh unseen words from live APIs (keyless by default, or plug in your own API keys).</p>
       <form class="search" id="searchForm">
-        <input id="searchInput" autocomplete="off" spellcheck="false" placeholder="Search an English word (e.g., acumen, lucid, mitigate)…" aria-label="Search an English word">
+        <input id="searchInput" autocomplete="off" spellcheck="false" placeholder="Look up any English word…" aria-label="Search an English word">
         <button class="primary" id="searchButton" type="submit">Look up ↗</button>
       </form>
       <div class="search-hint">
@@ -891,8 +1002,8 @@
       </div>
       <div class="suggestions">
         <div class="suggestion-head">
-          <span>Starter words (instant offline &amp; online)</span>
-          <button class="subtle" id="shuffleSuggestions" type="button">Shuffle ↻</button>
+          <span>Fresh unseen words from API (<span id="seenTotalLabel">0</span> excluded)</span>
+          <button class="subtle" id="shuffleSuggestions" type="button">Fetch New ↻</button>
         </div>
         <div class="suggestion-words" id="suggestionWords"></div>
       </div>
@@ -904,11 +1015,12 @@
         <section class="card empty" id="emptyState">
           <div>
             <div class="empty-icon">::=</div>
-            <h2>Ready to explore or test</h2>
-            <p>Search any English word above, try a built-in starter word offline, or take an instant vocabulary test without adding any data.</p>
+            <h2>Live API Lexicon Ready</h2>
+            <p>Search any word above, click a fresh API suggestion, or jump straight into a live test without adding any data or repeating old words.</p>
             <div class="empty-actions">
-              <button class="primary" id="emptyTakeTest" type="button">Take Test (No Data Needed) →</button>
-              <button class="subtle" id="emptyRandomWord" type="button">Open Starter Word</button>
+              <button class="primary" id="emptyTakeTest" type="button">Take Fresh Test (No Data) →</button>
+              <button class="subtle" id="emptyRandomWord" type="button">Fetch Random Word</button>
+              <button class="subtle" id="emptyApiBtn" type="button">Configure API Keys</button>
             </div>
           </div>
         </section>
@@ -919,6 +1031,7 @@
               <div class="word-title-row">
                 <h2 class="word-title" id="wordTitle"></h2>
                 <span class="mastery-tag" id="masteryTag">New</span>
+                <span class="source-tag" id="wordSourceTag"></span>
               </div>
               <div class="phonetic" id="phonetic"></div>
               <div class="pronunciation">
@@ -931,7 +1044,16 @@
           </div>
 
           <div id="definitions"></div>
-          <div class="synonyms" id="synonyms"></div>
+
+          <div class="rel-block hidden" id="synonymsBlock">
+            <div class="rel-label">Synonyms <small>(click any to look up)</small></div>
+            <div class="synonyms" id="synonyms"></div>
+          </div>
+
+          <div class="rel-block hidden" id="antonymsBlock">
+            <div class="rel-label">Antonyms</div>
+            <div class="synonyms" id="antonyms"></div>
+          </div>
 
           <div class="word-actions">
             <button class="action known" id="knownButton" type="button"><span class="kbd">K</span> Mark as known</button>
@@ -984,12 +1106,12 @@
         </section>
 
         <section class="card side-card data-panel">
-          <div class="side-title">Library &amp; Export</div>
+          <div class="side-title">Library &amp; History</div>
           <div class="tools">
             <button class="subtle" id="exportButton" type="button">Export JSON ↓</button>
             <button class="subtle" id="exportCsvButton" type="button">Export CSV / Anki ↓</button>
             <button class="subtle" id="importButton" type="button">Import ↑</button>
-            <button class="subtle" id="seedLibraryBtn" type="button">Load 10 starter words</button>
+            <button class="subtle" id="resetSeenBtn" type="button">Reset seen log</button>
             <input class="hidden" type="file" id="importFile" accept="application/json,.json">
           </div>
         </section>
@@ -1002,10 +1124,10 @@
     <div class="section-heading">
       <div>
         <h2>Spaced Repetition (SM-2)</h2>
-        <p>Review your saved queue—or drill the built-in starter cards immediately without adding any words.</p>
+        <p>Review your saved queue on schedule—or drill fresh unseen API cards without adding any data.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="subtle" id="practiceBuiltinReview" type="button">Practice Built-in Cards (No Data)</button>
+        <button class="subtle" id="practiceApiReview" type="button">Drill Fresh API Cards (No Data)</button>
         <button class="primary" id="startReview" type="button">Start due review →</button>
       </div>
     </div>
@@ -1017,10 +1139,10 @@
   <section class="page" id="page-quiz">
     <div class="section-heading">
       <div>
-        <h2>Vocabulary Test</h2>
-        <p>Take an instant test right away using the built-in 24-word deck—or switch to your saved words anytime.</p>
+        <h2>Live Vocabulary Test</h2>
+        <p>Pulls brand-new unseen words dynamically from the API—never repeating words you’ve already seen.</p>
       </div>
-      <button class="primary" id="startQuizTop" type="button">Instant 5-Question Test →</button>
+      <button class="primary" id="startQuizTop" type="button">Instant 5-Question Live Test →</button>
     </div>
 
     <div class="card quiz-box">
@@ -1029,18 +1151,26 @@
           <div class="config-field">
             <label for="quizSource">Word Source</label>
             <select id="quizSource">
-              <option value="auto">Auto (Saved + Built-in fallback)</option>
-              <option value="builtin">Built-in Deck (24 words · No data needed)</option>
+              <option value="live">Fresh Unseen Words (Live API)</option>
               <option value="saved">My Saved Words only</option>
             </select>
           </div>
           <div class="config-field">
             <label for="quizMode">Question Format</label>
             <select id="quizMode">
-              <option value="mixed">Mixed (Meaning + Context + Recall)</option>
+              <option value="mixed">Mixed (Meaning + Synonyms + Context + Recall)</option>
+              <option value="synonym">Synonym Match (MCQ)</option>
               <option value="meaning">Meaning Match (MCQ)</option>
               <option value="cloze">Fill in the Blank (Context)</option>
               <option value="recall">Active Recall (Type the word)</option>
+            </select>
+          </div>
+          <div class="config-field">
+            <label for="quizTier">Difficulty Tier</label>
+            <select id="quizTier">
+              <option value="balanced">Balanced</option>
+              <option value="everyday">Common / Everyday</option>
+              <option value="advanced">Advanced / Literary</option>
             </select>
           </div>
           <div class="config-field">
@@ -1053,8 +1183,8 @@
           </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <span class="mini-note" id="quizSourceHint">Ready immediately — no sign-up or saved words required.</span>
-          <button class="primary" id="startQuiz" type="button">Start Custom Test →</button>
+          <span class="mini-note" id="quizSourceHint">Live API mode excludes previously seen words automatically.</span>
+          <button class="primary" id="startQuiz" type="button">Start Custom Live Test →</button>
         </div>
       </div>
 
@@ -1062,8 +1192,8 @@
         <div class="empty" style="min-height:200px">
           <div>
             <div class="empty-icon">✓</div>
-            <h2>Ready when you are</h2>
-            <p>Click <b>Instant 5-Question Test</b> or configure your source and format above. Missed words can be saved to your review queue with one click.</p>
+            <h2>Ready for a fresh test</h2>
+            <p>Click <b>Instant 5-Question Live Test</b> to fetch brand-new words from the API right now—no saved data or static corpus required.</p>
           </div>
         </div>
       </div>
@@ -1075,13 +1205,13 @@
     <div class="section-heading">
       <div>
         <h2>My Vocabulary</h2>
-        <p>Words you look up, save, or bookmark from tests live here locally.</p>
+        <p>Search by word, definition, synonym, or personal note.</p>
       </div>
       <span class="mini-note" id="libraryCount">0 words</span>
     </div>
     <section class="card">
       <div class="library-tools">
-        <input id="librarySearch" placeholder="Search words, definitions, or notes…" aria-label="Filter saved words">
+        <input id="librarySearch" placeholder="Search words, synonyms, definitions, or notes…" aria-label="Filter saved words">
         <select id="librarySort" aria-label="Sort saved words">
           <option value="updated">Sort: Recently updated</option>
           <option value="alpha">Sort: A → Z</option>
@@ -1098,6 +1228,7 @@
           <thead>
             <tr>
               <th>Word</th>
+              <th>Synonyms</th>
               <th>Status</th>
               <th>Next review</th>
               <th>Reviews</th>
@@ -1105,12 +1236,87 @@
             </tr>
           </thead>
           <tbody id="libraryBody">
-            <tr><td colspan="5" class="empty-row">No saved words yet.</td></tr>
+            <tr><td colspan="6" class="empty-row">No saved words yet.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
   </section>
+
+  <!-- API KEYS & PROVIDER MODAL -->
+  <div class="modal-backdrop" id="apiModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+      <div class="modal-head">
+        <h3 id="apiModalTitle">API Providers &amp; Keys</h3>
+        <button class="subtle" id="closeApiModal" type="button">Close ✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="apiProviderSelect">Primary Provider</label>
+          <select id="apiProviderSelect">
+            <option value="keyless">Public Keyless APIs (FreeDictionary + DictionaryAPI + Datamuse + RandomAPI)</option>
+            <option value="wordsapi">WordsAPI (RapidAPI Key — Random + Synonyms + Examples)</option>
+            <option value="merriam">Merriam-Webster (Collegiate + Thesaurus API Keys)</option>
+            <option value="ninjas">API Ninjas (X-Api-Key — Random + Dictionary + Thesaurus)</option>
+            <option value="wordnik">Wordnik (api_key — Random Words + Definitions + Related)</option>
+            <option value="openai">Custom OpenAI-Compatible Endpoint (URL + Key + Model)</option>
+          </select>
+        </div>
+
+        <div class="provider-help" id="providerHelpText">
+          Works right out of the box with zero API key. Add a provider key below if you want dedicated quotas, curated dictionaries, or AI-generated batches.
+        </div>
+
+        <div class="field api-fields" data-for="wordsapi" hidden>
+          <label for="wordsApiKey">RapidAPI Key (X-RapidAPI-Key)</label>
+          <input id="wordsApiKey" type="password" autocomplete="off" placeholder="Paste your RapidAPI WordsAPI key…">
+        </div>
+
+        <div class="field api-fields" data-for="merriam" hidden>
+          <label for="mwDictKey">Merriam-Webster Collegiate Key</label>
+          <input id="mwDictKey" type="password" autocomplete="off" placeholder="Required for Merriam-Webster definitions…">
+        </div>
+        <div class="field api-fields" data-for="merriam" hidden>
+          <label for="mwThesKey">Merriam-Webster Thesaurus Key (Optional)</label>
+          <input id="mwThesKey" type="password" autocomplete="off" placeholder="Optional — falls back to Datamuse if blank">
+        </div>
+
+        <div class="field api-fields" data-for="ninjas" hidden>
+          <label for="ninjasKey">API Ninjas Key (X-Api-Key)</label>
+          <input id="ninjasKey" type="password" autocomplete="off" placeholder="Paste your API Ninjas key…">
+        </div>
+
+        <div class="field api-fields" data-for="wordnik" hidden>
+          <label for="wordnikKey">Wordnik API Key</label>
+          <input id="wordnikKey" type="password" autocomplete="off" placeholder="Paste your Wordnik api_key…">
+        </div>
+
+        <div class="field api-fields" data-for="openai" hidden>
+          <label for="customEndpoint">Chat Completions Endpoint URL</label>
+          <input id="customEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions">
+        </div>
+        <div class="field api-fields" data-for="openai" hidden>
+          <label for="customModel">Model Name</label>
+          <input id="customModel" type="text" placeholder="gpt-4o-mini">
+        </div>
+        <div class="field api-fields" data-for="openai" hidden>
+          <label for="customBearerKey">API Key (Bearer Token)</label>
+          <input id="customBearerKey" type="password" autocomplete="off" placeholder="sk-...">
+        </div>
+
+        <div class="mini-note" id="apiTestResult">Keys are stored strictly in this browser's localStorage and sent only to your chosen provider.</div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="subtle" id="pingApiBtn" type="button">Test Connection</button>
+        <div style="display:flex;gap:8px;">
+          <button class="subtle" id="clearApiKeysBtn" type="button">Clear Keys</button>
+          <button class="primary" id="saveApiConfigBtn" type="button">Save &amp; Use</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -1122,193 +1328,12 @@
   const DB_NAME = "lexicon-vocabulary";
   const STORE = "words";
   const META_KEY = "lexicon-training-meta-v2";
+  const SEEN_KEY = "lexicon-seen-words-v1";
+  const API_CFG_KEY = "lexicon-api-config-v1";
   const THEME_KEY = "lexicon-theme";
   const DAY = 86400000;
   const $ = id => document.getElementById(id);
 
-  // Built-in 24-word curated corpus — enables instant offline lookups, zero-data tests, and practice drills
-  const BUILTIN_CORPUS = [
-    {
-      word: "acumen", pos: "noun", us: "/ˈækjəmən/", uk: "/ˈækjʊmən/",
-      definition: "The ability to make good judgments and quick, sound decisions.",
-      example: "Her engineering acumen helped the team avoid a costly architectural mistake.",
-      synonyms: ["insight", "shrewdness", "astuteness", "sagacity"]
-    },
-    {
-      word: "ephemeral", pos: "adjective", us: "/ɪˈfɛmərəl/", uk: "/ɪˈfɛmərəl/",
-      definition: "Lasting for a very short time.",
-      example: "Trends in tooling often feel ephemeral compared to systems fundamentals.",
-      synonyms: ["transient", "fleeting", "short-lived", "momentary"]
-    },
-    {
-      word: "ubiquitous", pos: "adjective", us: "/juːˈbɪkwɪtəs/", uk: "/juːˈbɪkwɪtəs/",
-      definition: "Present, appearing, or found everywhere.",
-      example: "Smartphones have made high-resolution cameras ubiquitous in daily life.",
-      synonyms: ["omnipresent", "pervasive", "universal"]
-    },
-    {
-      word: "pragmatic", pos: "adjective", us: "/præɡˈmætɪk/", uk: "/præɡˈmætɪk/",
-      definition: "Dealing with things sensibly and realistically based on practical considerations.",
-      example: "They chose a pragmatic design that shipped cleanly without sacrificing reliability.",
-      synonyms: ["practical", "realistic", "sensible"]
-    },
-    {
-      word: "lucid", pos: "adjective", us: "/ˈluːsɪd/", uk: "/ˈluːsɪd/",
-      definition: "Expressed clearly and easy to understand.",
-      example: "The textbook gives a remarkably lucid explanation of memory ordering.",
-      synonyms: ["clear", "coherent", "intelligible", "transparent"]
-    },
-    {
-      word: "mitigate", pos: "verb", us: "/ˈmɪtɪɡeɪt/", uk: "/ˈmɪtɪɡeɪt/",
-      definition: "To make something less severe, harmful, or painful.",
-      example: "Bounds checking helps mitigate an entire class of memory vulnerabilities.",
-      synonyms: ["alleviate", "reduce", "lessen", "temper"]
-    },
-    {
-      word: "cogent", pos: "adjective", us: "/ˈkoʊdʒənt/", uk: "/ˈkəʊdʒənt/",
-      definition: "Clear, logical, and convincing.",
-      example: "She presented a cogent argument for simplifying the compiler pipeline.",
-      synonyms: ["compelling", "persuasive", "convincing"]
-    },
-    {
-      word: "ambivalent", pos: "adjective", us: "/æmˈbɪvələnt/", uk: "/æmˈbɪvələnt/",
-      definition: "Having mixed feelings or contradictory ideas about someone or something.",
-      example: "Many engineers remain ambivalent about adding complex macros to the language.",
-      synonyms: ["conflicted", "uncertain", "divided"]
-    },
-    {
-      word: "meticulous", pos: "adjective", us: "/məˈtɪkjələs/", uk: "/məˈtɪkjʊləs/",
-      definition: "Showing great attention to detail; very careful and precise.",
-      example: "Formal verification demands meticulous attention to loop invariants.",
-      synonyms: ["thorough", "scrupulous", "exacting", "precise"]
-    },
-    {
-      word: "resilient", pos: "adjective", us: "/rɪˈzɪljənt/", uk: "/rɪˈzɪliənt/",
-      definition: "Able to withstand or recover quickly from difficult conditions or failures.",
-      example: "Distributed systems must be resilient to partial network partitions.",
-      synonyms: ["adaptable", "durable", "buoyant", "hardy"]
-    },
-    {
-      word: "succinct", pos: "adjective", us: "/səkˈsɪŋkt/", uk: "/səkˈsɪŋkt/",
-      definition: "Briefly and clearly expressed.",
-      example: "His bug report was succinct, reproducible, and immediately actionable.",
-      synonyms: ["concise", "terse", "laconic", "pithy"]
-    },
-    {
-      word: "equanimity", pos: "noun", us: "/ˌiːkwəˈnɪməti/", uk: "/ˌɛkwəˈnɪmɪti/",
-      definition: "Mental calmness, composure, and evenness of temper in a difficult situation.",
-      example: "She handled the production incident with admirable equanimity.",
-      synonyms: ["composure", "serenity", "poise"]
-    },
-    {
-      word: "fastidious", pos: "adjective", us: "/fæˈstɪdiəs/", uk: "/fæˈstɪdiəs/",
-      definition: "Very attentive to and concerned about accuracy and detail.",
-      example: "A fastidious editor catches subtle inconsistencies before publication.",
-      synonyms: ["meticulous", "exacting", "punctilious"]
-    },
-    {
-      word: "anachronism", pos: "noun", us: "/əˈnækrənɪzəm/", uk: "/əˈnækrənɪzəm/",
-      definition: "A thing belonging or appropriate to a period other than that in which it exists.",
-      example: "Dialing a rotary phone in a modern office feels like a charming anachronism.",
-      synonyms: ["relic", "throwback", "archaism"]
-    },
-    {
-      word: "corroborate", pos: "verb", us: "/kəˈrɑːbəreɪt/", uk: "/kəˈrɒbəreɪt/",
-      definition: "To confirm or give support to a statement, theory, or finding.",
-      example: "Independent benchmarks helped corroborate the author's latency claims.",
-      synonyms: ["confirm", "verify", "substantiate", "validate"]
-    },
-    {
-      word: "eclectic", pos: "adjective", us: "/ɪˈklɛktɪk/", uk: "/ɪˈklɛktɪk/",
-      definition: "Deriving ideas, style, or taste from a broad and diverse range of sources.",
-      example: "Her reading list is eclectic, spanning compiler papers, philosophy, and design.",
-      synonyms: ["varied", "diverse", "wide-ranging"]
-    },
-    {
-      word: "exacerbate", pos: "verb", us: "/ɪɡˈzæsərbeɪt/", uk: "/ɪɡˈzæsəbeɪt/",
-      definition: "To make a problem, bad situation, or negative feeling worse.",
-      example: "Unbounded retries can exacerbate traffic spikes during a service slowdown.",
-      synonyms: ["aggravate", "worsen", "intensify"]
-    },
-    {
-      word: "idiosyncrasy", pos: "noun", us: "/ˌɪdiəˈsɪŋkrəsi/", uk: "/ˌɪdiəˈsɪŋkrəsi/",
-      definition: "A mode of behavior or way of thought peculiar to an individual or system.",
-      example: "Every long-lived programming language carries a few historical idiosyncrasies.",
-      synonyms: ["quirk", "peculiarity", "eccentricity"]
-    },
-    {
-      word: "inscrutable", pos: "adjective", us: "/ɪnˈskruːtəbl/", uk: "/ɪnˈskruːtəbl/",
-      definition: "Impossible to understand or interpret.",
-      example: "Without debug symbols, the minified stack trace was completely inscrutable.",
-      synonyms: ["enigmatic", "mysterious", "impenetrable"]
-    },
-    {
-      word: "juxtapose", pos: "verb", us: "/ˌdʒʌkstəˈpoʊz/", uk: "/ˌdʒʌkstəˈpəʊz/",
-      definition: "To place or deal with close together for contrasting effect.",
-      example: "The exhibition juxtaposed classical typography with generative line art.",
-      synonyms: ["contrast", "compare", "collocate"]
-    },
-    {
-      word: "ostensible", pos: "adjective", us: "/ɑːˈstɛnsəbl/", uk: "/ɒˈstɛnsəbl/",
-      definition: "Stated or appearing to be true, but not necessarily so.",
-      example: "The ostensible reason for the rewrite was speed, though clarity mattered more.",
-      synonyms: ["apparent", "seeming", "purported"]
-    },
-    {
-      word: "precarious", pos: "adjective", us: "/prɪˈkɛriəs/", uk: "/prɪˈkɛəriəs/",
-      definition: "Not securely held or in position; dangerously likely to fall or collapse.",
-      example: "Relying on undocumented internals puts the build in a precarious state.",
-      synonyms: ["unstable", "uncertain", "fragile", "perilous"]
-    },
-    {
-      word: "tenacious", pos: "adjective", us: "/təˈneɪʃəs/", uk: "/təˈneɪʃəs/",
-      definition: "Tending to keep a firm hold of something; persisting stubbornly.",
-      example: "Tracking down a subtle race condition requires tenacious detective work.",
-      synonyms: ["persistent", "resolute", "determined"]
-    },
-    {
-      word: "vindicate", pos: "verb", us: "/ˈvɪndɪkeɪt/", uk: "/ˈvɪndɪkeɪt/",
-      definition: "To clear of blame or suspicion, or show to be right or justified.",
-      example: "Years later, broad adoption helped vindicate the early design choices.",
-      synonyms: ["justify", "exonerate", "affirm"]
-    }
-  ];
-
-  const EXTRA_SUGGESTIONS = [
-    "aberration", "adversity", "anomaly", "arduous", "articulate", "assiduous",
-    "benevolent", "candour", "conundrum", "deference", "diligent", "disparate",
-    "eloquent", "frugal", "gregarious", "impeccable", "ineffable", "inherent",
-    "obsolete", "profound", "quintessential", "scrutinize", "sporadic", "zealous"
-  ];
-
-  function corpusItemToWord(item) {
-    return {
-      id: item.word.toLowerCase(),
-      word: item.word,
-      phonetic: item.us,
-      phonetics: { us: item.us, uk: item.uk },
-      pronunciations: { us: "", uk: "" },
-      audio: "",
-      definitions: [{ partOfSpeech: item.pos, definition: item.definition, example: item.example }],
-      synonyms: item.synonyms.slice(),
-      status: "new",
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      lastReviewedAt: null,
-      reviewCount: 0,
-      intervalDays: 0,
-      easeFactor: 2.5,
-      dueAt: null,
-      myNote: "",
-      myExample: "",
-      correctCount: 0,
-      isStarter: true
-    };
-  }
-
-  const BUILTIN_WORDS = BUILTIN_CORPUS.map(corpusItemToWord);
-
-  // Storage Layer with automatic In-Memory fallback (never breaks even in restricted contexts)
   let db = null;
   let useMemoryFallback = false;
   const memoryStore = new Map();
@@ -1316,6 +1341,7 @@
   let currentWord = null;
   let activeAccent = "us";
   let speechRate = 1.0;
+
   let reviewSession = [];
   let reviewIndex = 0;
   let reviewRevealed = false;
@@ -1331,6 +1357,72 @@
   let libraryFilter = "all";
   let libraryCache = [];
 
+  // Persistent Seen Words Set (ensures words are never revisited repeatedly across tests/suggestions)
+  let seenWords = loadSeenWords();
+  function loadSeenWords() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
+      return new Set(Array.isArray(arr) ? arr.map(s => String(s).toLowerCase()) : []);
+    } catch {
+      return new Set();
+    }
+  }
+  function saveSeenWords() {
+    try {
+      // Cap at 4000 newest entries to keep localStorage fast
+      const list = Array.from(seenWords).slice(-4000);
+      localStorage.setItem(SEEN_KEY, JSON.stringify(list));
+    } catch {}
+    updateSeenUI();
+  }
+  function markWordsSeen(words) {
+    words.forEach(w => {
+      const id = (typeof w === "string" ? w : w?.id || w?.word || "").toLowerCase();
+      if (id) seenWords.add(id);
+    });
+    saveSeenWords();
+  }
+  function updateSeenUI() {
+    const el = $("seenTotalLabel");
+    if (el) el.textContent = seenWords.size;
+  }
+
+  // API Provider Config
+  let apiConfig = loadApiConfig();
+  function loadApiConfig() {
+    try {
+      return Object.assign({
+        provider: "keyless",
+        wordsApiKey: "",
+        mwDictKey: "",
+        mwThesKey: "",
+        ninjasKey: "",
+        wordnikKey: "",
+        customEndpoint: "https://api.openai.com/v1/chat/completions",
+        customModel: "gpt-4o-mini",
+        customBearerKey: ""
+      }, JSON.parse(localStorage.getItem(API_CFG_KEY) || "{}"));
+    } catch {
+      return { provider: "keyless" };
+    }
+  }
+  function saveApiConfig() {
+    try { localStorage.setItem(API_CFG_KEY, JSON.stringify(apiConfig)); } catch {}
+    syncApiBadge();
+  }
+  function syncApiBadge() {
+    const labels = {
+      keyless: "api: keyless",
+      wordsapi: "api: wordsapi",
+      merriam: "api: merriam-webster",
+      ninjas: "api: ninjas",
+      wordnik: "api: wordnik",
+      openai: "api: custom ai"
+    };
+    $("apiProviderBadge").textContent = labels[apiConfig.provider] || "api: keyless";
+  }
+
+  // Meta / Streak
   let meta = loadMeta();
   function dayKey(offset = 0) {
     const d = new Date();
@@ -1433,49 +1525,6 @@
     });
   }
 
-  function classifyAudio(url) {
-    const s = String(url || "").toLowerCase().split("?")[0];
-    if (/(?:^|[-_])(?:us|en-us)(?:[-_.]|$)/.test(s) || s.includes("/en-us/")) return "us";
-    if (/(?:^|[-_])(?:uk|gb|en-gb)(?:[-_.]|$)/.test(s) || s.includes("/en-gb/")) return "uk";
-    return "";
-  }
-
-  function normalizeEntry(entry, existing) {
-    const definitions = [], synonyms = new Set(), pronunciations = { us: "", uk: "" }, phonetics = { us: "", uk: "" };
-    for (const meaning of entry.meanings || []) {
-      for (const item of meaning.definitions || []) {
-        definitions.push({ partOfSpeech: meaning.partOfSpeech || "Meaning", definition: item.definition || "", example: item.example || "" });
-      }
-      (meaning.synonyms || []).forEach(x => synonyms.add(x));
-    }
-    for (const p of entry.phonetics || []) {
-      const accent = classifyAudio(p.audio);
-      if (accent && p.audio && !pronunciations[accent]) pronunciations[accent] = p.audio;
-      if (accent && p.text && !phonetics[accent]) phonetics[accent] = p.text;
-    }
-    return {
-      id: String(entry.word || existing?.word || "").toLowerCase(),
-      word: entry.word || existing?.word || "",
-      phonetic: entry.phonetic || (entry.phonetics || []).find(p => p.text)?.text || existing?.phonetic || "",
-      phonetics: { us: phonetics.us || existing?.phonetics?.us || "", uk: phonetics.uk || existing?.phonetics?.uk || "" },
-      pronunciations: { us: pronunciations.us || existing?.pronunciations?.us || "", uk: pronunciations.uk || existing?.pronunciations?.uk || "" },
-      audio: (entry.phonetics || []).find(p => p.audio)?.audio || existing?.audio || "",
-      definitions: definitions.length ? definitions : (existing?.definitions || []),
-      synonyms: [...synonyms].slice(0, 12),
-      status: existing?.status || "new",
-      createdAt: existing?.createdAt || Date.now(),
-      updatedAt: Date.now(),
-      lastReviewedAt: existing?.lastReviewedAt || null,
-      reviewCount: existing?.reviewCount || 0,
-      intervalDays: existing?.intervalDays || 0,
-      easeFactor: existing?.easeFactor || 2.5,
-      dueAt: existing?.dueAt || null,
-      myNote: existing?.myNote || "",
-      myExample: existing?.myExample || "",
-      correctCount: existing?.correctCount || 0
-    };
-  }
-
   function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -1485,19 +1534,559 @@
     return a;
   }
 
-  function renderSuggestions() {
-    const pool = [...BUILTIN_WORDS.map(w => w.word), ...EXTRA_SUGGESTIONS];
-    const picks = shuffle(pool).slice(0, 6);
-    const box = $("suggestionWords");
-    box.replaceChildren();
-    picks.forEach(word => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "suggestion-word";
-      b.textContent = word;
-      b.addEventListener("click", () => { $("searchInput").value = word; lookup(word); });
-      box.append(b);
+  async function fetchJson(url, options = {}, timeoutMs = 8000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, Object.assign({}, options, { signal: ctrl.signal }));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function classifyAudio(url) {
+    const s = String(url || "").toLowerCase().split("?")[0];
+    if (/(?:^|[-_])(?:us|en-us)(?:[-_.]|$)/.test(s) || s.includes("/en-us/")) return "us";
+    if (/(?:^|[-_])(?:uk|gb|en-gb)(?:[-_.]|$)/.test(s) || s.includes("/en-gb/")) return "uk";
+    return "";
+  }
+
+  const POS_MAP = { n: "noun", v: "verb", adj: "adjective", adv: "adverb" };
+  function parseDatamuseDef(raw) {
+    const parts = String(raw || "").split("\t");
+    if (parts.length >= 2) {
+      return { partOfSpeech: POS_MAP[parts[0]] || parts[0] || "meaning", definition: parts.slice(1).join(" ").trim(), example: "" };
+    }
+    return { partOfSpeech: "meaning", definition: String(raw || "").trim(), example: "" };
+  }
+
+  function buildWordRecord(base) {
+    const cleanWord = String(base.word || "").trim();
+    const id = cleanWord.toLowerCase();
+    const syns = Array.from(new Set((base.synonyms || []).map(s => String(s).trim().toLowerCase()).filter(s => s && s !== id)));
+    const ants = Array.from(new Set((base.antonyms || []).map(s => String(s).trim().toLowerCase()).filter(s => s && s !== id)));
+    return {
+      id,
+      word: cleanWord,
+      phonetic: base.phonetic || base.phonetics?.us || base.phonetics?.uk || "",
+      phonetics: { us: base.phonetics?.us || base.phonetic || "", uk: base.phonetics?.uk || base.phonetic || "" },
+      pronunciations: { us: base.pronunciations?.us || "", uk: base.pronunciations?.uk || "" },
+      definitions: (base.definitions || []).filter(d => d && d.definition),
+      synonyms: syns.slice(0, 14),
+      antonyms: ants.slice(0, 8),
+      sourceProvider: base.sourceProvider || "api",
+      status: base.existing?.status || "new",
+      createdAt: base.existing?.createdAt || Date.now(),
+      updatedAt: Date.now(),
+      lastReviewedAt: base.existing?.lastReviewedAt || null,
+      reviewCount: base.existing?.reviewCount || 0,
+      intervalDays: base.existing?.intervalDays || 0,
+      easeFactor: base.existing?.easeFactor || 2.5,
+      dueAt: base.existing?.dueAt || null,
+      myNote: base.existing?.myNote || "",
+      myExample: base.existing?.myExample || "",
+      correctCount: base.existing?.correctCount || 0
+    };
+  }
+
+  // Adapter 1: FreeDictionaryAPI.com (Wiktionary v1)
+  async function fetchFromFreeDictionaryV1(word) {
+    const data = await fetchJson("https://freedictionaryapi.com/api/v1/entries/en/" + encodeURIComponent(word));
+    if (!data || !Array.isArray(data.entries) || !data.entries.length) return null;
+    const defs = [], syns = [], ants = [];
+    let usIpa = "", ukIpa = "";
+    for (const entry of data.entries) {
+      const pos = entry.partOfSpeech || "meaning";
+      (entry.synonyms || []).forEach(s => syns.push(s));
+      (entry.antonyms || []).forEach(a => ants.push(a));
+      for (const p of entry.pronunciations || []) {
+        if (!p.text) continue;
+        const tags = (p.tags || []).join(" ").toLowerCase();
+        if (tags.includes("us") && !usIpa) usIpa = p.text;
+        else if ((tags.includes("uk") || tags.includes("received")) && !ukIpa) ukIpa = p.text;
+        else if (!usIpa) usIpa = p.text;
+      }
+      for (const s of entry.senses || []) {
+        if (s.definition) {
+          defs.push({ partOfSpeech: pos, definition: s.definition, example: (s.examples && s.examples[0]) || "" });
+        }
+        (s.synonyms || []).forEach(x => syns.push(x));
+        (s.antonyms || []).forEach(x => ants.push(x));
+      }
+    }
+    if (!defs.length) return null;
+    return {
+      word: data.word || word,
+      phonetics: { us: usIpa, uk: ukIpa || usIpa },
+      definitions: defs,
+      synonyms: syns,
+      antonyms: ants,
+      sourceProvider: "freedictionaryapi.com"
+    };
+  }
+
+  // Adapter 2: DictionaryAPI.dev (v2, includes audio MP3s)
+  async function fetchFromDictionaryDevV2(word) {
+    const data = await fetchJson("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word));
+    const entry = Array.isArray(data) ? data[0] : null;
+    if (!entry || !Array.isArray(entry.meanings)) return null;
+    const defs = [], syns = [], ants = [];
+    const pronunciations = { us: "", uk: "" }, phonetics = { us: "", uk: "" };
+    for (const m of entry.meanings) {
+      (m.synonyms || []).forEach(s => syns.push(s));
+      (m.antonyms || []).forEach(a => ants.push(a));
+      for (const d of m.definitions || []) {
+        defs.push({ partOfSpeech: m.partOfSpeech || "meaning", definition: d.definition || "", example: d.example || "" });
+        (d.synonyms || []).forEach(s => syns.push(s));
+        (d.antonyms || []).forEach(a => ants.push(a));
+      }
+    }
+    for (const p of entry.phonetics || []) {
+      const acc = classifyAudio(p.audio);
+      if (acc && p.audio && !pronunciations[acc]) pronunciations[acc] = p.audio;
+      if (acc && p.text && !phonetics[acc]) phonetics[acc] = p.text;
+    }
+    const fallbackIpa = entry.phonetic || (entry.phonetics || []).find(p => p.text)?.text || "";
+    return {
+      word: entry.word || word,
+      phonetic: fallbackIpa,
+      phonetics: { us: phonetics.us || fallbackIpa, uk: phonetics.uk || fallbackIpa },
+      pronunciations,
+      definitions: defs,
+      synonyms: syns,
+      antonyms: ants,
+      sourceProvider: "dictionaryapi.dev"
+    };
+  }
+
+  // Adapter 3: Datamuse WordNet + Thesaurus (keyless, ultra-fast)
+  async function fetchDatamuseThesaurus(word) {
+    const [synRes, antRes] = await Promise.allSettled([
+      fetchJson("https://api.datamuse.com/words?rel_syn=" + encodeURIComponent(word) + "&max=10"),
+      fetchJson("https://api.datamuse.com/words?rel_ant=" + encodeURIComponent(word) + "&max=6")
+    ]);
+    return {
+      synonyms: synRes.status === "fulfilled" && Array.isArray(synRes.value) ? synRes.value.map(x => x.word) : [],
+      antonyms: antRes.status === "fulfilled" && Array.isArray(antRes.value) ? antRes.value.map(x => x.word) : []
+    };
+  }
+
+  async function fetchFromDatamuseExact(word) {
+    const data = await fetchJson("https://api.datamuse.com/words?sp=" + encodeURIComponent(word) + "&md=dpf&ipa=1&max=3");
+    const hit = Array.isArray(data) ? data.find(x => x.word.toLowerCase() === word.toLowerCase()) : null;
+    if (!hit || !Array.isArray(hit.defs) || !hit.defs.length) return null;
+    const ipaTag = (hit.tags || []).find(t => t.startsWith("ipa_pron:"));
+    const ipa = ipaTag ? "/" + ipaTag.slice(9) + "/" : "";
+    const thes = await fetchDatamuseThesaurus(word);
+    return {
+      word: hit.word,
+      phonetic: ipa,
+      phonetics: { us: ipa, uk: ipa },
+      definitions: hit.defs.map(parseDatamuseDef),
+      synonyms: thes.synonyms,
+      antonyms: thes.antonyms,
+      sourceProvider: "datamuse (wordnet)"
+    };
+  }
+
+  // Adapter 4: WordsAPI (RapidAPI Key)
+  async function fetchFromWordsApi(wordOrRandom) {
+    if (!apiConfig.wordsApiKey) throw new Error("WordsAPI key not set.");
+    const url = wordOrRandom === "__RANDOM__"
+      ? "https://wordsapiv1.p.rapidapi.com/words/?random=true&hasDetails=definitions,synonyms"
+      : "https://wordsapiv1.p.rapidapi.com/words/" + encodeURIComponent(wordOrRandom);
+    const data = await fetchJson(url, {
+      headers: {
+        "X-RapidAPI-Key": apiConfig.wordsApiKey.trim(),
+        "X-RapidAPI-Host": "wordsapiv1.p.rapidapi.com"
+      }
     });
+    if (!data || !data.word || !Array.isArray(data.results) || !data.results.length) return null;
+    const defs = [], syns = [], ants = [];
+    for (const r of data.results) {
+      if (r.definition) defs.push({ partOfSpeech: r.partOfSpeech || "meaning", definition: r.definition, example: (r.examples && r.examples[0]) || "" });
+      (r.synonyms || []).forEach(s => syns.push(s));
+      (r.antonyms || []).forEach(a => ants.push(a));
+    }
+    const ipa = data.pronunciation?.all ? "/" + data.pronunciation.all + "/" : "";
+    return {
+      word: data.word,
+      phonetic: ipa,
+      phonetics: { us: ipa, uk: ipa },
+      definitions: defs,
+      synonyms: syns,
+      antonyms: ants,
+      sourceProvider: "wordsapi"
+    };
+  }
+
+  // Adapter 5: Merriam-Webster (Collegiate + optional Thesaurus Keys)
+  async function fetchFromMerriamWebster(word) {
+    if (!apiConfig.mwDictKey) throw new Error("Merriam-Webster key not set.");
+    const dictUrl = "https://www.dictionaryapi.com/api/v3/references/collegiate/json/" + encodeURIComponent(word) + "?key=" + encodeURIComponent(apiConfig.mwDictKey.trim());
+    const data = await fetchJson(dictUrl);
+    if (!Array.isArray(data) || !data.length || typeof data[0] === "string") return null;
+    const defs = [];
+    let pron = "", audioUrl = "";
+    for (const entry of data.slice(0, 3)) {
+      const pos = entry.fl || "meaning";
+      if (!pron && entry.hwi?.prs?.[0]?.mw) pron = "/" + entry.hwi.prs[0].mw + "/";
+      if (!audioUrl && entry.hwi?.prs?.[0]?.sound?.audio) {
+        const a = entry.hwi.prs[0].sound.audio;
+        const sub = a.startsWith("bix") ? "bix" : a.startsWith("gg") ? "gg" : /^[0-9_]/.test(a) ? "number" : a[0];
+        audioUrl = "https://media.merriam-webster.com/audio/prons/en/us/mp3/" + sub + "/" + a + ".mp3";
+      }
+      (entry.shortdef || []).forEach(d => defs.push({ partOfSpeech: pos, definition: d, example: "" }));
+    }
+    if (!defs.length) return null;
+
+    let syns = [], ants = [];
+    if (apiConfig.mwThesKey) {
+      try {
+        const tUrl = "https://www.dictionaryapi.com/api/v3/references/thesaurus/json/" + encodeURIComponent(word) + "?key=" + encodeURIComponent(apiConfig.mwThesKey.trim());
+        const tData = await fetchJson(tUrl);
+        if (Array.isArray(tData) && tData[0] && typeof tData[0] === "object") {
+          (tData[0].meta?.syns || []).forEach(arr => syns.push(...arr));
+          (tData[0].meta?.ants || []).forEach(arr => ants.push(...arr));
+        }
+      } catch {}
+    }
+    if (!syns.length) {
+      const thes = await fetchDatamuseThesaurus(word);
+      syns = thes.synonyms;
+      ants = thes.antonyms;
+    }
+    return {
+      word,
+      phonetic: pron,
+      phonetics: { us: pron, uk: pron },
+      pronunciations: { us: audioUrl, uk: "" },
+      definitions: defs,
+      synonyms: syns,
+      antonyms: ants,
+      sourceProvider: "merriam-webster"
+    };
+  }
+
+  // Adapter 6: API Ninjas
+  async function fetchFromNinjas(word) {
+    if (!apiConfig.ninjasKey) throw new Error("API Ninjas key not set.");
+    const hdr = { "X-Api-Key": apiConfig.ninjasKey.trim() };
+    const [dRes, tRes] = await Promise.allSettled([
+      fetchJson("https://api.api-ninjas.com/v1/dictionary?word=" + encodeURIComponent(word), { headers: hdr }),
+      fetchJson("https://api.api-ninjas.com/v1/thesaurus?word=" + encodeURIComponent(word), { headers: hdr })
+    ]);
+    if (dRes.status !== "fulfilled" || !dRes.value?.valid || !dRes.value?.definition) return null;
+    const rawDefs = String(dRes.value.definition).split(/\d+\.\s+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+    const thes = tRes.status === "fulfilled" ? tRes.value : {};
+    return {
+      word: dRes.value.word || word,
+      definitions: rawDefs.map(d => ({ partOfSpeech: "definition", definition: d, example: "" })),
+      synonyms: thes.synonyms || [],
+      antonyms: thes.antonyms || [],
+      sourceProvider: "api-ninjas"
+    };
+  }
+
+  // Adapter 7: Wordnik
+  async function fetchFromWordnik(word) {
+    if (!apiConfig.wordnikKey) throw new Error("Wordnik key not set.");
+    const key = encodeURIComponent(apiConfig.wordnikKey.trim());
+    const [dRes, rRes] = await Promise.allSettled([
+      fetchJson("https://api.wordnik.com/v4/word.json/" + encodeURIComponent(word) + "/definitions?limit=4&includeRelated=false&useCanonical=true&api_key=" + key),
+      fetchJson("https://api.wordnik.com/v4/word.json/" + encodeURIComponent(word) + "/relatedWords?useCanonical=true&relationshipTypes=synonym,antonym&limitPerRelationshipType=8&api_key=" + key)
+    ]);
+    if (dRes.status !== "fulfilled" || !Array.isArray(dRes.value) || !dRes.value.length) return null;
+    const defs = dRes.value.filter(d => d.text).map(d => ({
+      partOfSpeech: d.partOfSpeech || "meaning",
+      definition: String(d.text).replace(/<[^>]+>/g, ""),
+      example: ""
+    }));
+    if (!defs.length) return null;
+    let syns = [], ants = [];
+    if (rRes.status === "fulfilled" && Array.isArray(rRes.value)) {
+      rRes.value.forEach(rel => {
+        if (rel.relationshipType === "synonym") syns.push(...(rel.words || []));
+        if (rel.relationshipType === "antonym") ants.push(...(rel.words || []));
+      });
+    }
+    return { word, definitions: defs, synonyms: syns, antonyms: ants, sourceProvider: "wordnik" };
+  }
+
+  // Adapter 8: Custom OpenAI-Compatible Endpoint
+  async function fetchBatchFromOpenAI(count, tier, excludeList) {
+    if (!apiConfig.customBearerKey || !apiConfig.customEndpoint) throw new Error("Custom endpoint/key not set.");
+    const prompt = [
+      "Return strictly valid JSON: an object {\"words\": [...]} with exactly " + count + " distinct " + tier + " English vocabulary words.",
+      "Do NOT include any of these already seen words: " + excludeList.slice(-80).join(", ") + ".",
+      "Each item must have keys: word (string), pos (string), ipa (string), definition (string), example (string using the word), synonyms (array of 3-4 strings), antonyms (array of 2 strings)."
+    ].join(" ");
+    const res = await fetchJson(apiConfig.customEndpoint.trim(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + apiConfig.customBearerKey.trim()
+      },
+      body: JSON.stringify({
+        model: (apiConfig.customModel || "gpt-4o-mini").trim(),
+        temperature: 0.9,
+        response_format: { type: "json_object" },
+        messages: [{ role: "user", content: prompt }]
+      })
+    }, 20000);
+
+    const content = res?.choices?.[0]?.message?.content || "";
+    const parsed = JSON.parse(content);
+    const items = Array.isArray(parsed) ? parsed : (parsed.words || []);
+    return items.map(item => buildWordRecord({
+      word: item.word,
+      phonetic: item.ipa || "",
+      definitions: [{ partOfSpeech: item.pos || "meaning", definition: item.definition, example: item.example || "" }],
+      synonyms: item.synonyms || [],
+      antonyms: item.antonyms || [],
+      sourceProvider: "custom ai"
+    })).filter(w => w.word && w.definitions.length);
+  }
+
+  // Unified Single-Word Lookup Resolver (respects active provider + resilient fallbacks)
+  async function resolveWordFromApis(word, existing) {
+    let raw = null;
+    const p = apiConfig.provider;
+    try {
+      if (p === "wordsapi" && apiConfig.wordsApiKey) raw = await fetchFromWordsApi(word);
+      else if (p === "merriam" && apiConfig.mwDictKey) raw = await fetchFromMerriamWebster(word);
+      else if (p === "ninjas" && apiConfig.ninjasKey) raw = await fetchFromNinjas(word);
+      else if (p === "wordnik" && apiConfig.wordnikKey) raw = await fetchFromWordnik(word);
+      else if (p === "openai" && apiConfig.customBearerKey) {
+        const batch = await fetchBatchFromOpenAI(1, "balanced", []);
+        if (batch.length) raw = batch[0];
+      }
+    } catch {
+      raw = null;
+    }
+
+    if (!raw) {
+      const [v1, v2] = await Promise.allSettled([
+        fetchFromFreeDictionaryV1(word),
+        fetchFromDictionaryDevV2(word)
+      ]);
+      const r1 = v1.status === "fulfilled" ? v1.value : null;
+      const r2 = v2.status === "fulfilled" ? v2.value : null;
+      if (r1 || r2) {
+        raw = {
+          word: (r1?.word || r2?.word || word),
+          phonetics: {
+            us: r2?.phonetics?.us || r1?.phonetics?.us || "",
+            uk: r2?.phonetics?.uk || r1?.phonetics?.uk || ""
+          },
+          pronunciations: r2?.pronunciations || { us: "", uk: "" },
+          definitions: (r1?.definitions?.length ? r1.definitions : r2?.definitions) || [],
+          synonyms: [...(r1?.synonyms || []), ...(r2?.synonyms || [])],
+          antonyms: [...(r1?.antonyms || []), ...(r2?.antonyms || [])],
+          sourceProvider: r1 && r2 ? "freedictionary + dictionaryapi" : (r1 ? r1.sourceProvider : r2.sourceProvider)
+        };
+      }
+    }
+
+    if (!raw) raw = await fetchFromDatamuseExact(word);
+    if (!raw) return null;
+
+    // Enrich missing synonyms/antonyms from WordNet via Datamuse
+    if ((raw.synonyms || []).length < 2) {
+      try {
+        const thes = await fetchDatamuseThesaurus(raw.word);
+        raw.synonyms = [...(raw.synonyms || []), ...thes.synonyms];
+        if (!(raw.antonyms || []).length) raw.antonyms = thes.antonyms;
+      } catch {}
+    }
+
+    return buildWordRecord(Object.assign({}, raw, { existing }));
+  }
+
+  // Dynamic Fresh Word Batch Fetcher (Zero hardcoded word list, excludes all seen + saved words)
+  function randomWildcardPattern() {
+    const ch = String.fromCharCode(97 + Math.floor(Math.random() * 26));
+    const len = 4 + Math.floor(Math.random() * 5); // 5 to 9+ letters
+    return ch + "?".repeat(len) + "*";
+  }
+
+  function parseFreq(tags) {
+    const fTag = (tags || []).find(t => t.startsWith("f:"));
+    return fTag ? parseFloat(fTag.slice(2)) : 0;
+  }
+
+  function matchesTier(freq, tier) {
+    if (tier === "everyday") return freq >= 4.0;
+    if (tier === "advanced") return freq >= 0.12 && freq <= 4.5;
+    return freq >= 0.25; // balanced
+  }
+
+  async function fetchFreshWords(count, tier = "balanced", enrichFull = true) {
+    const excludeSet = new Set(seenWords);
+    libraryCache.forEach(w => excludeSet.add(w.id));
+
+    // Provider-native random generators first if user configured API keys
+    if (apiConfig.provider === "openai" && apiConfig.customBearerKey) {
+      const aiBatch = await fetchBatchFromOpenAI(count, tier, Array.from(excludeSet));
+      return aiBatch.filter(w => !excludeSet.has(w.id)).slice(0, count);
+    }
+
+    if (apiConfig.provider === "wordsapi" && apiConfig.wordsApiKey) {
+      const reqs = Array.from({ length: count + 4 }, () => fetchFromWordsApi("__RANDOM__"));
+      const settled = await Promise.allSettled(reqs);
+      const out = [], localSeen = new Set();
+      for (const r of settled) {
+        if (r.status === "fulfilled" && r.value) {
+          const rec = buildWordRecord(r.value);
+          if (!excludeSet.has(rec.id) && !localSeen.has(rec.id) && rec.definitions.length) {
+            localSeen.add(rec.id);
+            out.push(rec);
+          }
+        }
+        if (out.length >= count) break;
+      }
+      if (out.length) return out;
+    }
+
+    if (apiConfig.provider === "wordnik" && apiConfig.wordnikKey) {
+      const minCorp = tier === "everyday" ? 8000 : tier === "advanced" ? 500 : 2500;
+      const randList = await fetchJson(
+        "https://api.wordnik.com/v4/words.json/randomWords?hasDictionaryDef=true&minDictionaryCount=2&minCorpusCount=" + minCorp + "&minLength=5&maxLength=13&limit=" + (count * 3) + "&api_key=" + encodeURIComponent(apiConfig.wordnikKey.trim())
+      );
+      const filtered = (randList || []).map(x => x.word).filter(w => /^[a-z]{5,13}$/.test(w) && !excludeSet.has(w));
+      const enriched = await Promise.allSettled(filtered.slice(0, count + 3).map(w => resolveWordFromApis(w)));
+      const out = enriched.filter(r => r.status === "fulfilled" && r.value).map(r => r.value).slice(0, count);
+      if (out.length) return out;
+    }
+
+    if (apiConfig.provider === "ninjas" && apiConfig.ninjasKey) {
+      const hdr = { "X-Api-Key": apiConfig.ninjasKey.trim() };
+      const calls = Array.from({ length: count + 4 }, () => fetchJson("https://api.api-ninjas.com/v1/randomword", { headers: hdr }));
+      const settled = await Promise.allSettled(calls);
+      const candWords = [];
+      settled.forEach(r => {
+        if (r.status === "fulfilled" && r.value?.word) {
+          const w = Array.isArray(r.value.word) ? r.value.word[0] : r.value.word;
+          if (/^[a-z]{4,14}$/i.test(w) && !excludeSet.has(w.toLowerCase())) candWords.push(w.toLowerCase());
+        }
+      });
+      const enriched = await Promise.allSettled(candWords.slice(0, count + 2).map(w => resolveWordFromApis(w)));
+      const out = enriched.filter(r => r.status === "fulfilled" && r.value).map(r => r.value).slice(0, count);
+      if (out.length) return out;
+    }
+
+    // Keyless Dynamic Live Discovery (Datamuse pattern wildcards + RandomAPI)
+    const p1 = randomWildcardPattern();
+    const p2 = randomWildcardPattern();
+    const [dm1, dm2, randApi] = await Promise.allSettled([
+      fetchJson("https://api.datamuse.com/words?sp=" + encodeURIComponent(p1) + "&md=dpf&ipa=1&max=100"),
+      fetchJson("https://api.datamuse.com/words?sp=" + encodeURIComponent(p2) + "&md=dpf&ipa=1&max=100"),
+      fetchJson("https://randomapi.dev/api/words?count=18&minLength=5&maxLength=13")
+    ]);
+
+    const dmCandidates = [];
+    [dm1, dm2].forEach(res => {
+      if (res.status === "fulfilled" && Array.isArray(res.value)) {
+        res.value.forEach(item => {
+          const w = String(item.word || "").toLowerCase();
+          if (!/^[a-z]{5,13}$/.test(w)) return;
+          if (excludeSet.has(w)) return;
+          if (!Array.isArray(item.defs) || !item.defs.length) return;
+          const freq = parseFreq(item.tags);
+          if (!matchesTier(freq, tier)) return;
+          dmCandidates.push({
+            word: w,
+            defs: item.defs.map(parseDatamuseDef),
+            ipa: ((item.tags || []).find(t => t.startsWith("ipa_pron:")) || "").replace("ipa_pron:", "")
+          });
+        });
+      }
+    });
+
+    const randCandidates = [];
+    if (randApi.status === "fulfilled") {
+      const arr = Array.isArray(randApi.value) ? randApi.value : (randApi.value?.words || []);
+      arr.forEach(item => {
+        const w = String(typeof item === "string" ? item : (item.word || "")).toLowerCase();
+        if (/^[a-z]{5,13}$/.test(w) && !excludeSet.has(w)) randCandidates.push({ word: w, defs: null, ipa: "" });
+      });
+    }
+
+    const mergedMap = new Map();
+    shuffle(randCandidates).forEach(c => mergedMap.set(c.word, c));
+    shuffle(dmCandidates).forEach(c => { if (!mergedMap.has(c.word)) mergedMap.set(c.word, c); });
+
+    const chosen = shuffle(Array.from(mergedMap.values())).slice(0, enrichFull ? count + 3 : count);
+    if (!chosen.length) throw new Error("Could not fetch unseen words from API. Check your internet or API keys.");
+
+    if (!enrichFull) {
+      return chosen.slice(0, count).map(c => buildWordRecord({
+        word: c.word,
+        phonetic: c.ipa ? "/" + c.ipa + "/" : "",
+        definitions: c.defs || [],
+        sourceProvider: "live discovery"
+      }));
+    }
+
+    // Enrich concurrently with full definitions, examples, audio, synonyms & antonyms
+    const enriched = await Promise.allSettled(chosen.map(async c => {
+      try {
+        const resolved = await resolveWordFromApis(c.word);
+        if (resolved && resolved.definitions.length) return resolved;
+      } catch {}
+      if (c.defs && c.defs.length) {
+        const thes = await fetchDatamuseThesaurus(c.word).catch(() => ({ synonyms: [], antonyms: [] }));
+        return buildWordRecord({
+          word: c.word,
+          phonetic: c.ipa ? "/" + c.ipa + "/" : "",
+          definitions: c.defs,
+          synonyms: thes.synonyms,
+          antonyms: thes.antonyms,
+          sourceProvider: "datamuse"
+        });
+      }
+      return null;
+    }));
+
+    return enriched.filter(r => r.status === "fulfilled" && r.value && r.value.definitions.length).map(r => r.value).slice(0, count);
+  }
+
+  // Discover Suggestions (Fetched live from API, never hardcoded)
+  async function renderSuggestions(forceNew = false) {
+    const box = $("suggestionWords");
+    const btn = $("shuffleSuggestions");
+    btn.disabled = true;
+    btn.textContent = "Fetching…";
+    box.replaceChildren();
+    const loading = document.createElement("span");
+    loading.className = "mini-note";
+    loading.textContent = "Pulling fresh unseen words from API…";
+    box.append(loading);
+
+    try {
+      const picks = await fetchFreshWords(6, "balanced", false);
+      box.replaceChildren();
+      picks.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "suggestion-word";
+        b.textContent = item.word;
+        b.addEventListener("click", () => { $("searchInput").value = item.word; lookup(item.word); });
+        box.append(b);
+      });
+      if (forceNew) toast("Loaded 6 fresh unseen words.");
+    } catch {
+      box.replaceChildren();
+      const err = document.createElement("span");
+      err.className = "mini-note";
+      err.textContent = "Could not load live suggestions — enter any word above or check API Keys.";
+      box.append(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Fetch New ↻";
+    }
   }
 
   async function lookup(word) {
@@ -1509,45 +2098,26 @@
     }
     $("searchButton").disabled = true;
     $("searchButton").textContent = "Looking…";
-    setStatus("Checking saved library & dictionary…");
+    setStatus("Querying library & active API provider…");
 
     try {
       const cached = await getWord(normalized);
       if (cached && cached.definitions?.length) {
         currentWord = cached;
         renderWord(currentWord);
+        markWordsSeen([cached.id]);
         setStatus("Loaded from your saved vocabulary.");
         return;
       }
 
-      const builtinMatch = BUILTIN_WORDS.find(w => w.id === normalized);
-      try {
-        const response = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(normalized));
-        if (response.ok) {
-          const data = await response.json();
-          if (data[0]) {
-            currentWord = normalizeEntry(data[0], cached || builtinMatch);
-            await saveWord(currentWord);
-            renderWord(currentWord);
-            setStatus("Loaded & saved to your library.");
-            await refreshAll();
-            return;
-          }
-        }
-        if (response.status === 404 && !builtinMatch) {
-          throw new Error("No definition found for “" + normalized + "”.");
-        }
-      } catch (netErr) {
-        if (!builtinMatch) throw netErr;
-      }
-
-      if (builtinMatch) {
-        currentWord = Object.assign({}, builtinMatch, { createdAt: Date.now(), updatedAt: Date.now() });
-        await saveWord(currentWord);
-        renderWord(currentWord);
-        setStatus("Loaded from built-in offline deck & saved.");
-        await refreshAll();
-      }
+      const resolved = await resolveWordFromApis(normalized, cached);
+      if (!resolved) throw new Error("No definition found for “" + normalized + "”.");
+      currentWord = resolved;
+      await saveWord(currentWord);
+      markWordsSeen([currentWord.id]);
+      renderWord(currentWord);
+      setStatus("Fetched via " + currentWord.sourceProvider + " & saved locally.");
+      await refreshAll();
     } catch (error) {
       setStatus(error.message || "Could not look up that word.", true);
     } finally {
@@ -1566,6 +2136,7 @@
     tag.textContent = word.status === "known"
       ? (word.reviewCount >= 3 ? "Mastered" : "Known")
       : word.status === "remember" ? "Learning" : "New";
+    $("wordSourceTag").textContent = word.sourceProvider ? "[" + word.sourceProvider + "]" : "";
 
     updateAccentUI();
 
@@ -1593,16 +2164,32 @@
       box.append(block);
     });
 
-    const synonyms = $("synonyms");
-    synonyms.replaceChildren();
-    (word.synonyms || []).forEach(value => {
+    const synList = word.synonyms || [];
+    const synonymsEl = $("synonyms");
+    synonymsEl.replaceChildren();
+    $("synonymsBlock").classList.toggle("hidden", !synList.length);
+    synList.forEach(value => {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "chip";
       chip.textContent = value;
       chip.title = "Look up " + value;
       chip.addEventListener("click", () => { $("searchInput").value = value; lookup(value); });
-      synonyms.append(chip);
+      synonymsEl.append(chip);
+    });
+
+    const antList = word.antonyms || [];
+    const antonymsEl = $("antonyms");
+    antonymsEl.replaceChildren();
+    $("antonymsBlock").classList.toggle("hidden", !antList.length);
+    antList.forEach(value => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip ant";
+      chip.textContent = value;
+      chip.title = "Look up " + value;
+      chip.addEventListener("click", () => { $("searchInput").value = value; lookup(value); });
+      antonymsEl.append(chip);
     });
 
     $("knownButton").classList.toggle("hidden", word.status === "known");
@@ -1763,11 +2350,7 @@
       });
     }
 
-    // Update quiz source hint dynamically
-    const savedValid = words.filter(w => w.definitions?.length).length;
-    $("quizSourceHint").textContent = savedValid >= 4
-      ? savedValid + " saved words available — or use the 24-word built-in deck anytime."
-      : "Zero saved words needed: built-in 24-word deck runs immediately.";
+    $("quizSourceHint").textContent = "Seen log: " + seenWords.size + " word" + (seenWords.size === 1 ? "" : "s") + " excluded from fresh API tests.";
   }
 
   async function refreshAll() {
@@ -1837,13 +2420,13 @@
     h.textContent = due.length ? due.length + " word" + (due.length === 1 ? "" : "s") + " due for review" : "Your saved queue is clear";
     p.textContent = due.length
       ? "Recall each meaning before flipping. Rate honestly to schedule the next interval."
-      : "No saved words are due right now—you can practice the built-in 24-word deck anytime without adding data.";
+      : "No saved words are due right now—drill fresh unseen cards directly from the live API without adding any data.";
 
     if (!due.length) {
       const pBtn = document.createElement("button");
       pBtn.type = "button";
       pBtn.className = "primary";
-      pBtn.textContent = "Practice Built-in Cards (No Data Needed) →";
+      pBtn.textContent = "Drill Fresh API Cards (No Data) →";
       pBtn.addEventListener("click", startPracticeReview);
       actions.append(pBtn);
     }
@@ -1860,17 +2443,33 @@
     reviewSession = dueWords(libraryCache);
     reviewIndex = 0;
     reviewRevealed = false;
-    if (!reviewSession.length) { toast("No saved words due. Try Practice Built-in Cards!"); renderReviewIntro(); return; }
+    if (!reviewSession.length) { toast("No saved words due. Try Drill Fresh API Cards!"); renderReviewIntro(); return; }
     renderReviewCard();
   }
 
-  function startPracticeReview() {
-    reviewIsPractice = true;
-    reviewSession = shuffle(BUILTIN_WORDS).slice(0, 8).map(w => Object.assign({}, w));
-    reviewIndex = 0;
-    reviewRevealed = false;
-    toast("Practice deck loaded (no saved data modified).");
-    renderReviewCard();
+  async function startPracticeReview() {
+    const stage = $("reviewStage");
+    stage.replaceChildren();
+    const loading = document.createElement("div");
+    loading.className = "empty";
+    loading.style.minHeight = "220px";
+    loading.textContent = "Fetching fresh unseen cards from live API…";
+    stage.append(loading);
+
+    try {
+      const fresh = await fetchFreshWords(6, "balanced", true);
+      if (!fresh.length) throw new Error("No unseen cards returned.");
+      markWordsSeen(fresh);
+      reviewIsPractice = true;
+      reviewSession = fresh;
+      reviewIndex = 0;
+      reviewRevealed = false;
+      renderReviewCard();
+    } catch (err) {
+      stage.replaceChildren();
+      toast(err.message || "Could not fetch fresh API cards.");
+      renderReviewIntro();
+    }
   }
 
   function renderReviewCard() {
@@ -1883,7 +2482,7 @@
       const big = document.createElement("div"); big.className = "big"; big.textContent = "✓";
       const h = document.createElement("h3"); h.textContent = "Session complete";
       const p = document.createElement("p");
-      p.textContent = "Finished " + reviewSession.length + " " + (reviewSession.length === 1 ? "card" : "cards") + (reviewIsPractice ? " in practice mode." : ".");
+      p.textContent = "Finished " + reviewSession.length + " " + (reviewSession.length === 1 ? "card" : "cards") + (reviewIsPractice ? " (fresh unseen API cards)." : ".");
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "primary"; btn.textContent = "Back to review";
       btn.addEventListener("click", () => { reviewSession = []; renderReviewIntro(); refreshAll(); });
@@ -1896,7 +2495,7 @@
     const progress = document.createElement("div");
     progress.className = "review-progress";
     const count = document.createElement("span");
-    count.textContent = (reviewIsPractice ? "Practice " : "Card ") + (reviewIndex + 1) + " of " + reviewSession.length;
+    count.textContent = (reviewIsPractice ? "Live API Card " : "Card ") + (reviewIndex + 1) + " of " + reviewSession.length;
     const hint = document.createElement("span");
     hint.textContent = "Recall meaning before flipping";
     progress.append(count, hint);
@@ -1954,6 +2553,16 @@
     answerP.className = "definition";
     answerP.textContent = word.definitions?.[0]?.definition || "No definition saved.";
     answer.append(answerP);
+
+    if (word.synonyms?.length) {
+      const synLine = document.createElement("div");
+      synLine.className = "syn-inline";
+      const lbl = document.createElement("b");
+      lbl.textContent = "Synonyms: ";
+      synLine.append(lbl, document.createTextNode(word.synonyms.slice(0, 5).join(", ")));
+      answer.append(synLine);
+    }
+
     const clueText = word.myNote ? "Clue: " + word.myNote : (word.myExample || word.definitions?.[0]?.example || "");
     if (clueText) {
       const exDiv = document.createElement("div");
@@ -2029,53 +2638,89 @@
     renderReviewCard();
   }
 
-  // Zero-Data + Custom Quiz Engine
+  // Dynamic Live Quiz Engine (Never repeats seen words in Live API mode)
   function escapeRegex(str) {
     return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
 
-  function buildQuizPool(sourceMode) {
-    const savedValid = libraryCache.filter(w => w.definitions?.length);
-    if (sourceMode === "saved") {
-      if (savedValid.length < 4) {
-        toast("Fewer than 4 saved words — using Built-in Deck.");
-        return { targets: BUILTIN_WORDS, distractors: BUILTIN_WORDS, label: "Built-in Deck" };
-      }
-      return { targets: savedValid, distractors: savedValid, label: "My Saved Words" };
-    }
-    if (sourceMode === "builtin") {
-      return { targets: BUILTIN_WORDS, distractors: BUILTIN_WORDS, label: "Built-in Deck" };
-    }
-    // Auto: prioritize user's saved words if any exist, backed by built-in distractors & padding
-    const mergedMap = new Map();
-    BUILTIN_WORDS.forEach(w => mergedMap.set(w.id, w));
-    savedValid.forEach(w => mergedMap.set(w.id, w));
-    const all = Array.from(mergedMap.values());
-    const targets = savedValid.length >= 4 ? savedValid : all;
-    return {
-      targets,
-      distractors: all,
-      label: savedValid.length >= 4 ? "Saved + Built-in" : "Built-in Deck"
-    };
-  }
-
-  function launchQuiz(overrides) {
+  async function launchQuiz(overrides) {
     const sourceMode = overrides?.source || $("quizSource").value;
     const mode = overrides?.mode || $("quizMode").value;
+    const tier = overrides?.tier || $("quizTier").value;
     const countVal = Number(overrides?.count || $("quizCount").value);
+    const stage = $("quizStage");
 
-    const pool = buildQuizPool(sourceMode);
-    quizSession = shuffle(pool.targets).slice(0, Math.min(countVal, pool.targets.length));
-    quizSession._distractors = pool.distractors;
-    quizSession._sourceLabel = pool.label;
-    quizSession._mode = mode;
+    if (sourceMode === "saved") {
+      const savedValid = libraryCache.filter(w => w.definitions?.length);
+      if (savedValid.length < 4) {
+        toast("Save at least 4 words first, or use Fresh Unseen Words (Live API).");
+        return;
+      }
+      quizSession = shuffle(savedValid).slice(0, Math.min(countVal, savedValid.length));
+      quizSession._distractors = savedValid;
+      quizSession._sourceLabel = "My Saved Words";
+      quizSession._mode = mode;
+      quizIndex = 0; quizScore = 0; quizAnswered = false; quizMissed = []; quizStartTime = Date.now();
+      renderQuizQuestion();
+      return;
+    }
 
-    quizIndex = 0;
-    quizScore = 0;
-    quizAnswered = false;
-    quizMissed = [];
-    quizStartTime = Date.now();
-    renderQuizQuestion();
+    // Live API Fresh Unseen Mode (Zero static corpus!)
+    stage.replaceChildren();
+    const loadingBox = document.createElement("div");
+    loadingBox.className = "empty";
+    loadingBox.style.minHeight = "200px";
+    const ldTitle = document.createElement("div");
+    ldTitle.className = "empty-icon";
+    ldTitle.textContent = "⟳";
+    const ldText = document.createElement("p");
+    ldText.textContent = "Fetching " + countVal + " fresh unseen words from API (" + apiConfig.provider + ")…";
+    loadingBox.append(ldTitle, ldText);
+    stage.append(loadingBox);
+
+    $("startQuiz").disabled = true;
+    $("startQuizTop").disabled = true;
+
+    try {
+      // Fetch extra unseen words if needed for crisp MCQ distractors
+      const fetchNeed = Math.max(countVal, 8);
+      const freshWords = await fetchFreshWords(fetchNeed, tier, true);
+      if (freshWords.length < 4) {
+        throw new Error("API returned too few unseen words (" + freshWords.length + "). Check connection or reset seen log.");
+      }
+
+      const targets = freshWords.slice(0, Math.min(countVal, freshWords.length));
+      markWordsSeen(targets);
+      updateDashboard(libraryCache);
+
+      quizSession = targets;
+      quizSession._distractors = freshWords;
+      quizSession._sourceLabel = "Live API (" + apiConfig.provider + ")";
+      quizSession._mode = mode;
+
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      quizMissed = [];
+      quizStartTime = Date.now();
+      renderQuizQuestion();
+    } catch (err) {
+      stage.replaceChildren();
+      const errDiv = document.createElement("div");
+      errDiv.className = "empty";
+      errDiv.style.minHeight = "200px";
+      const h = document.createElement("h2"); h.textContent = "Could not fetch fresh test";
+      const p = document.createElement("p"); p.textContent = err.message || "Check your connection or API keys.";
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button"; retryBtn.className = "primary"; retryBtn.textContent = "Open API & Keys";
+      retryBtn.addEventListener("click", openApiModal);
+      errDiv.append(h, p, retryBtn);
+      stage.append(errDiv);
+      toast(err.message || "API fetch failed.");
+    } finally {
+      $("startQuiz").disabled = false;
+      $("startQuizTop").disabled = false;
+    }
   }
 
   function pickQuestionFormat(word, requestedMode) {
@@ -2083,16 +2728,58 @@
     const stem = escapeRegex(word.word.replace(/[^a-z-]/gi, ""));
     const re = stem ? new RegExp("\\b" + stem + "[a-z]*", "i") : null;
     const canCloze = Boolean(re && re.test(ex));
+    const canSynonym = Boolean(word.synonyms?.length);
 
     if (requestedMode === "recall") return { type: "recall", ex, re };
+    if (requestedMode === "synonym") return canSynonym ? { type: "synonym" } : { type: "meaning" };
     if (requestedMode === "cloze") return canCloze ? { type: "cloze", ex, re } : { type: "meaning" };
     if (requestedMode === "meaning") return { type: "meaning" };
 
-    // Mixed mode rotates cleanly across Meaning, Cloze, and Recall
     const roll = Math.random();
-    if (roll < 0.45) return { type: "meaning" };
-    if (roll < 0.78 && canCloze) return { type: "cloze", ex, re };
+    if (roll < 0.30) return { type: "meaning" };
+    if (roll < 0.60 && canSynonym) return { type: "synonym" };
+    if (roll < 0.82 && canCloze) return { type: "cloze", ex, re };
     return { type: "recall", ex, re };
+  }
+
+  function buildSynonymOptions(word, pool) {
+    const ownSet = new Set([word.word.toLowerCase(), ...(word.synonyms || []).map(s => s.toLowerCase())]);
+    const targetPos = word.definitions?.[0]?.partOfSpeech || "";
+    const answerSyn = word.synonyms[0];
+    const used = new Set([answerSyn.toLowerCase()]);
+
+    const orderedPool = [
+      ...shuffle(pool.filter(c => (c.definitions?.[0]?.partOfSpeech || "") === targetPos)),
+      ...shuffle(pool.filter(c => (c.definitions?.[0]?.partOfSpeech || "") !== targetPos))
+    ];
+
+    const distractors = [];
+    for (const c of orderedPool) {
+      if (c.id === word.id || !c.synonyms?.length) continue;
+      const candSyns = c.synonyms.map(s => s.toLowerCase());
+      const overlaps = candSyns.some(s => ownSet.has(s)) || ownSet.has(c.word.toLowerCase());
+      if (overlaps) continue;
+      const pick = c.synonyms.find(s => !used.has(s.toLowerCase()));
+      if (pick) {
+        used.add(pick.toLowerCase());
+        distractors.push({ text: pick, correct: false });
+      }
+      if (distractors.length === 3) break;
+    }
+
+    if (distractors.length < 3) {
+      for (const c of shuffle(pool)) {
+        if (c.id === word.id) continue;
+        const val = c.word;
+        if (!ownSet.has(val.toLowerCase()) && !used.has(val.toLowerCase())) {
+          used.add(val.toLowerCase());
+          distractors.push({ text: val, correct: false });
+        }
+        if (distractors.length === 3) break;
+      }
+    }
+
+    return shuffle([{ text: answerSyn, correct: true }, ...distractors]);
   }
 
   function renderQuizQuestion() {
@@ -2108,12 +2795,12 @@
       const big = document.createElement("div"); big.className = "big"; big.textContent = pct >= 80 ? "✓" : "✳";
       const h = document.createElement("h3"); h.textContent = "Test complete — " + quizScore + " / " + quizSession.length + " (" + pct + "%)";
       const p = document.createElement("p");
-      p.textContent = "Source: " + quizSession._sourceLabel + " · Completed in " + elapsedSec + "s (~" + Math.max(1, Math.round(elapsedSec / quizSession.length)) + "s/question).";
+      p.textContent = "Source: " + quizSession._sourceLabel + " · Completed in " + elapsedSec + "s · These words are marked seen and won't repeat in fresh tests.";
 
       const btnRow = document.createElement("div");
       btnRow.className = "empty-actions";
       const retry = document.createElement("button");
-      retry.type = "button"; retry.className = "primary"; retry.textContent = "Take Another Test →";
+      retry.type = "button"; retry.className = "primary"; retry.textContent = "Fetch New Unseen Test →";
       retry.addEventListener("click", () => launchQuiz());
       btnRow.append(retry);
 
@@ -2155,7 +2842,7 @@
           wEl.textContent = m.word;
           const dEl = document.createElement("span");
           dEl.style.color = "var(--muted)";
-          dEl.textContent = m.definitions[0].definition;
+          dEl.textContent = m.definitions[0].definition + (m.synonyms?.length ? " (syn: " + m.synonyms.slice(0, 3).join(", ") + ")" : "");
           row.append(wEl, dEl);
           box.append(row);
         });
@@ -2179,7 +2866,13 @@
     leftMeta.style.alignItems = "center";
     const badge = document.createElement("span");
     badge.className = "q-badge";
-    badge.textContent = fmt.type === "cloze" ? "Fill the blank" : fmt.type === "recall" ? "Active recall" : "Meaning match";
+    badge.textContent = fmt.type === "cloze"
+      ? "Fill the blank"
+      : fmt.type === "synonym"
+      ? "Synonym match"
+      : fmt.type === "recall"
+      ? "Active recall"
+      : "Meaning match";
     const qNum = document.createElement("span");
     qNum.textContent = "Question " + (quizIndex + 1) + " of " + quizSession.length;
     leftMeta.append(badge, qNum);
@@ -2216,7 +2909,6 @@
       feedback.classList.remove("hidden");
       nextBtn.classList.remove("hidden");
 
-      // Only update review schedule automatically if the word is already in the user's saved library
       const savedExisting = await getWord(word.id);
       if (savedExisting) {
         if (correct) savedExisting.correctCount = (savedExisting.correctCount || 0) + 1;
@@ -2232,7 +2924,8 @@
       const hint = document.createElement("div");
       hint.className = "recall-hint";
       const letters = word.word.split("");
-      hint.textContent = letters[0].toUpperCase() + " " + letters.slice(1).map(c => (c === "-" ? "-" : "_")).join(" ") + " (" + word.word.length + ")";
+      const synTip = word.synonyms?.length ? " · syn: " + word.synonyms.slice(0, 2).join(", ") : "";
+      hint.textContent = letters[0].toUpperCase() + " " + letters.slice(1).map(c => (c === "-" ? "-" : "_")).join(" ") + " (" + word.word.length + ")" + synTip;
 
       const form = document.createElement("form");
       form.className = "recall-form";
@@ -2273,32 +2966,49 @@
       return;
     }
 
-    // Multiple Choice: Meaning or Cloze
-    const isCloze = fmt.type === "cloze";
-    if (isCloze) {
+    let options;
+    let extraNote = "";
+    if (fmt.type === "synonym") {
+      promptEl.textContent = "Which word is closest in meaning to “" + word.word + "”?";
+      promptEl.style.fontSize = "1.45rem";
+      options = buildSynonymOptions(word, distractorsPool);
+      extraNote = word.word + " ≈ " + word.synonyms.slice(0, 4).join(", ") + " (" + word.definitions[0].definition + ")";
+    } else if (fmt.type === "cloze") {
       promptEl.style.fontSize = "1.32rem";
       promptEl.textContent = "“" + fmt.ex.replace(fmt.re, "________") + "”";
+      const correctValue = word.word;
+      const seenTexts = new Set([correctValue.toLowerCase()]);
+      const distractors = [];
+      for (const candidate of shuffle(distractorsPool)) {
+        if (candidate.id === word.id) continue;
+        if (!seenTexts.has(candidate.word.toLowerCase())) {
+          seenTexts.add(candidate.word.toLowerCase());
+          distractors.push({ text: candidate.word, correct: false });
+        }
+        if (distractors.length === 3) break;
+      }
+      options = shuffle([{ text: correctValue, correct: true }, ...distractors]);
+      extraNote = word.word + " — " + word.definitions[0].definition;
     } else {
       promptEl.textContent = word.word;
-    }
-
-    const correctValue = isCloze ? word.word : word.definitions[0].definition;
-    const seenTexts = new Set([correctValue.toLowerCase()]);
-    const distractors = [];
-    for (const candidate of shuffle(distractorsPool)) {
-      if (candidate.id === word.id || !candidate.definitions?.length) continue;
-      const val = isCloze ? candidate.word : candidate.definitions[0].definition;
-      if (!seenTexts.has(val.toLowerCase())) {
-        seenTexts.add(val.toLowerCase());
-        distractors.push({ text: val, correct: false });
+      const correctValue = word.definitions[0].definition;
+      const seenTexts = new Set([correctValue.toLowerCase()]);
+      const distractors = [];
+      for (const candidate of shuffle(distractorsPool)) {
+        if (candidate.id === word.id || !candidate.definitions?.length) continue;
+        const val = candidate.definitions[0].definition;
+        if (!seenTexts.has(val.toLowerCase())) {
+          seenTexts.add(val.toLowerCase());
+          distractors.push({ text: val, correct: false });
+        }
+        if (distractors.length === 3) break;
       }
-      if (distractors.length === 3) break;
+      options = shuffle([{ text: correctValue, correct: true }, ...distractors]);
+      extraNote = word.word + ": " + correctValue;
     }
 
-    const options = shuffle([{ text: correctValue, correct: true }, ...distractors]);
     const optsEl = document.createElement("div");
     optsEl.className = "options";
-
     options.forEach((opt, i) => {
       const b = document.createElement("button");
       b.className = "option";
@@ -2317,8 +3027,7 @@
           if (options[j].correct) el.classList.add("correct");
           else if (j === i) el.classList.add("wrong");
         });
-        const extra = isCloze ? word.word + " — " + word.definitions[0].definition : word.word + ": " + correctValue;
-        handleResult(opt.correct, extra);
+        handleResult(opt.correct, extraNote);
       });
       optsEl.append(b);
     });
@@ -2326,7 +3035,7 @@
     stage.append(top, promptEl, optsEl, feedback, nextBtn);
   }
 
-  // Library Rendering with Search, Filter, and Sort
+  // Library Rendering
   function renderLibrary() {
     const rows = $("libraryBody");
     if (!rows) return;
@@ -2338,7 +3047,8 @@
       if (!q) return true;
       return w.word.toLowerCase().includes(q)
         || (w.myNote || "").toLowerCase().includes(q)
-        || (w.definitions?.[0]?.definition || "").toLowerCase().includes(q);
+        || (w.definitions?.[0]?.definition || "").toLowerCase().includes(q)
+        || (w.synonyms || []).some(s => s.toLowerCase().includes(q));
     });
 
     if (libraryFilter === "due") list = list.filter(w => w.status !== "new" && w.dueAt && w.dueAt <= now);
@@ -2358,11 +3068,11 @@
     if (!list.length) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
-      td.colSpan = 5;
+      td.colSpan = 6;
       td.className = "empty-row";
       td.textContent = libraryCache.length
         ? "No matching words for this filter."
-        : "No saved words yet. Use Discover or click 'Load 10 starter words' — or take a test right away without adding data.";
+        : "No saved words yet. Look up a word or take a live API test right away without adding data.";
       tr.append(td);
       rows.append(tr);
       return;
@@ -2377,6 +3087,10 @@
       nameBtn.textContent = w.word;
       nameBtn.addEventListener("click", () => openSavedWord(w));
       nameTd.append(nameBtn);
+
+      const synTd = document.createElement("td");
+      synTd.className = "lib-syns";
+      synTd.textContent = (w.synonyms || []).slice(0, 3).join(", ") || "—";
 
       const statusTd = document.createElement("td");
       statusTd.textContent = w.status === "known" ? "Known" : w.status === "remember" ? "Learning" : "New";
@@ -2405,12 +3119,102 @@
       });
       actTd.append(delBtn);
 
-      tr.append(nameTd, statusTd, dateTd, revTd, actTd);
+      tr.append(nameTd, synTd, statusTd, dateTd, revTd, actTd);
       rows.append(tr);
     });
   }
 
-  // CSV Escape
+  // API Modal Logic
+  const apiBackdrop = $("apiModalBackdrop");
+  const providerSelect = $("apiProviderSelect");
+  const PROVIDER_HELP = {
+    keyless: "Uses FreeDictionaryAPI, DictionaryAPI.dev, Datamuse (WordNet), and RandomAPI with zero keys required.",
+    wordsapi: "Uses RapidAPI WordsAPI for random words, definitions, examples, and synonyms (X-RapidAPI-Key).",
+    merriam: "Uses Merriam-Webster Collegiate Dictionary + optional Thesaurus API (falls back to Datamuse if thesaurus key is blank).",
+    ninjas: "Uses API Ninjas /v1/randomword, /v1/dictionary, and /v1/thesaurus with your X-Api-Key.",
+    wordnik: "Uses Wordnik v4 randomWords, definitions, and relatedWords endpoints with your api_key.",
+    openai: "Requests fresh unseen JSON batches from any OpenAI-compatible Chat Completions endpoint using your Bearer token."
+  };
+
+  function syncApiFields() {
+    const p = providerSelect.value;
+    $("providerHelpText").textContent = PROVIDER_HELP[p] || "";
+    document.querySelectorAll(".api-fields").forEach(el => {
+      el.hidden = el.getAttribute("data-for") !== p;
+    });
+  }
+
+  function openApiModal() {
+    providerSelect.value = apiConfig.provider || "keyless";
+    $("wordsApiKey").value = apiConfig.wordsApiKey || "";
+    $("mwDictKey").value = apiConfig.mwDictKey || "";
+    $("mwThesKey").value = apiConfig.mwThesKey || "";
+    $("ninjasKey").value = apiConfig.ninjasKey || "";
+    $("wordnikKey").value = apiConfig.wordnikKey || "";
+    $("customEndpoint").value = apiConfig.customEndpoint || "https://api.openai.com/v1/chat/completions";
+    $("customModel").value = apiConfig.customModel || "gpt-4o-mini";
+    $("customBearerKey").value = apiConfig.customBearerKey || "";
+    $("apiTestResult").textContent = "Keys stay in browser localStorage and are sent only to the selected provider.";
+    syncApiFields();
+    apiBackdrop.hidden = false;
+  }
+
+  function closeApiModal() {
+    apiBackdrop.hidden = true;
+  }
+
+  function applyApiFormToConfig() {
+    apiConfig.provider = providerSelect.value;
+    apiConfig.wordsApiKey = $("wordsApiKey").value.trim();
+    apiConfig.mwDictKey = $("mwDictKey").value.trim();
+    apiConfig.mwThesKey = $("mwThesKey").value.trim();
+    apiConfig.ninjasKey = $("ninjasKey").value.trim();
+    apiConfig.wordnikKey = $("wordnikKey").value.trim();
+    apiConfig.customEndpoint = $("customEndpoint").value.trim();
+    apiConfig.customModel = $("customModel").value.trim();
+    apiConfig.customBearerKey = $("customBearerKey").value.trim();
+  }
+
+  providerSelect.addEventListener("change", syncApiFields);
+  $("apiModalBtn").addEventListener("click", openApiModal);
+  $("emptyApiBtn").addEventListener("click", openApiModal);
+  $("closeApiModal").addEventListener("click", closeApiModal);
+  apiBackdrop.addEventListener("click", e => { if (e.target === apiBackdrop) closeApiModal(); });
+
+  $("saveApiConfigBtn").addEventListener("click", () => {
+    applyApiFormToConfig();
+    saveApiConfig();
+    closeApiModal();
+    toast("API provider saved: " + apiConfig.provider);
+    renderSuggestions(true);
+  });
+
+  $("clearApiKeysBtn").addEventListener("click", () => {
+    apiConfig = {
+      provider: "keyless", wordsApiKey: "", mwDictKey: "", mwThesKey: "",
+      ninjasKey: "", wordnikKey: "", customEndpoint: "https://api.openai.com/v1/chat/completions",
+      customModel: "gpt-4o-mini", customBearerKey: ""
+    };
+    saveApiConfig();
+    openApiModal();
+    toast("Cleared saved keys — reverted to keyless APIs.");
+  });
+
+  $("pingApiBtn").addEventListener("click", async () => {
+    applyApiFormToConfig();
+    const out = $("apiTestResult");
+    out.textContent = "Testing connection for " + apiConfig.provider + "…";
+    const t0 = performance.now();
+    try {
+      const testWord = await resolveWordFromApis("ephemeral");
+      const dt = Math.round(performance.now() - t0);
+      if (!testWord || !testWord.definitions.length) throw new Error("Empty response.");
+      out.textContent = "OK (" + dt + "ms) via " + testWord.sourceProvider + " — resolved '" + testWord.word + "' with " + (testWord.synonyms?.length || 0) + " synonyms.";
+    } catch (err) {
+      out.textContent = "Error: " + (err.message || "Request failed / check CORS or API key.");
+    }
+  });
+
   function csvCell(val) {
     const s = String(val || "").replace(/"/g, '""');
     return '"' + s + '"';
@@ -2421,7 +3225,7 @@
 
   function goQuickTest() {
     showPage("quiz");
-    launchQuiz({ source: "auto", mode: "mixed", count: 5 });
+    launchQuiz({ source: "live", mode: "mixed", count: 5 });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   $("quickTakeTest").addEventListener("click", goQuickTest);
@@ -2429,14 +3233,24 @@
   $("startQuizTop").addEventListener("click", goQuickTest);
   $("startQuiz").addEventListener("click", () => launchQuiz());
 
-  $("emptyRandomWord").addEventListener("click", () => {
-    const pick = BUILTIN_WORDS[Math.floor(Math.random() * BUILTIN_WORDS.length)];
-    $("searchInput").value = pick.word;
-    lookup(pick.word);
+  $("emptyRandomWord").addEventListener("click", async () => {
+    setStatus("Fetching a fresh random word from API…");
+    try {
+      const [pick] = await fetchFreshWords(1, "balanced", true);
+      if (!pick) throw new Error("No unseen random word returned.");
+      currentWord = pick;
+      await saveWord(currentWord);
+      markWordsSeen([currentWord.id]);
+      renderWord(currentWord);
+      setStatus("Fetched random unseen word via " + currentWord.sourceProvider + ".");
+      await refreshAll();
+    } catch (err) {
+      setStatus(err.message || "Could not fetch random word.", true);
+    }
   });
 
   $("searchForm").addEventListener("submit", e => { e.preventDefault(); lookup($("searchInput").value); });
-  $("shuffleSuggestions").addEventListener("click", renderSuggestions);
+  $("shuffleSuggestions").addEventListener("click", () => renderSuggestions(true));
   $("knownButton").addEventListener("click", () => changeStatus("known"));
   $("rememberButton").addEventListener("click", () => changeStatus("remember"));
   $("speakButton").addEventListener("click", speakCurrent);
@@ -2464,7 +3278,7 @@
 
   document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
   $("startReview").addEventListener("click", startReview);
-  $("practiceBuiltinReview").addEventListener("click", startPracticeReview);
+  $("practiceApiReview").addEventListener("click", startPracticeReview);
 
   $("librarySearch").addEventListener("input", renderLibrary);
   $("librarySort").addEventListener("change", renderLibrary);
@@ -2477,21 +3291,16 @@
   $("goalMinus").addEventListener("click", () => { meta.goal = Math.max(1, (meta.goal || 10) - 1); saveMeta(); updateDashboard(libraryCache); });
   $("goalPlus").addEventListener("click", () => { meta.goal = Math.min(100, (meta.goal || 10) + 1); saveMeta(); updateDashboard(libraryCache); });
 
-  $("seedLibraryBtn").addEventListener("click", async () => {
-    const picks = shuffle(BUILTIN_WORDS).slice(0, 10);
-    for (const w of picks) {
-      const existing = await getWord(w.id);
-      if (!existing) {
-        await saveWord(Object.assign({}, w, { status: "remember", dueAt: Date.now(), createdAt: Date.now(), updatedAt: Date.now() }));
-      }
-    }
-    await refreshAll();
-    toast("Added 10 starter words to your review queue.");
+  $("resetSeenBtn").addEventListener("click", () => {
+    seenWords.clear();
+    saveSeenWords();
+    updateDashboard(libraryCache);
+    toast("Seen-word history cleared.");
   });
 
   $("exportButton").addEventListener("click", async () => {
     const words = await getAllWords();
-    const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), meta, words }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), meta, seenCount: seenWords.size, words }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -2504,12 +3313,14 @@
   $("exportCsvButton").addEventListener("click", async () => {
     const words = await getAllWords();
     if (!words.length) { toast("No saved words to export yet."); return; }
-    const header = ["Word", "PartOfSpeech", "IPA_US", "Definition", "Example", "Note", "Status"].join(",");
+    const header = ["Word", "PartOfSpeech", "IPA_US", "Definition", "Synonyms", "Antonyms", "Example", "Note", "Status"].join(",");
     const lines = words.map(w => [
       csvCell(w.word),
       csvCell(w.definitions?.[0]?.partOfSpeech || ""),
       csvCell(w.phonetics?.us || w.phonetic || ""),
       csvCell(w.definitions?.[0]?.definition || ""),
+      csvCell((w.synonyms || []).join("; ")),
+      csvCell((w.antonyms || []).join("; ")),
       csvCell(w.myExample || w.definitions?.[0]?.example || ""),
       csvCell(w.myNote || ""),
       csvCell(w.status || "new")
@@ -2553,6 +3364,9 @@
 
   // Keyboard shortcuts
   document.addEventListener("keydown", e => {
+    if (!apiBackdrop.hidden && e.key === "Escape") { closeApiModal(); return; }
+    if (!apiBackdrop.hidden) return;
+
     const t = e.target;
     const typing = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t.isContentEditable;
     if (e.key === "/" && !typing) {
@@ -2603,6 +3417,8 @@
   // Boot
   (async () => {
     syncThemeUI();
+    syncApiBadge();
+    updateSeenUI();
     try {
       db = await openDatabase();
     } catch {
@@ -2615,9 +3431,9 @@
       meta.dailyCount = 0;
       saveMeta();
     }
-    renderSuggestions();
     await refreshAll();
     renderReviewIntro();
+    renderSuggestions(false);
 
     if ("speechSynthesis" in window) {
       window.speechSynthesis.getVoices();

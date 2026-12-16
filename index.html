@@ -1,1 +1,253 @@
-test
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Niraj Anda · Developer</title>
+  <meta name="description" content="Developer exploring the intersection of programming languages, compilers, and computer systems. Modern C++, compilers, formal verification, systems.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F1F3F0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1923" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Niraj Anda">
+  <meta property="og:description" content="Exploring the intersection of programming languages, compilers, and computer systems.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&display=swap">
+
+  <style>
+    :root {
+      --bg: #F1F3F0;
+      --ink: #15212C;
+      --muted: #56636F;
+      --rule: #C9D0D4;
+      --accent: #2744C9;
+      --string: #2744C9;
+
+      --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      box-sizing: border-box;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0F1923;
+        --ink: #E4EAEE;
+        --muted: #93A1AD;
+        --rule: #26343F;
+        --accent: #9DB0FF;
+        --string: #9DB0FF;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: inherit; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.125rem;
+      line-height: 1.6;
+      font-optical-sizing: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-color: var(--rule);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+      transition: color 0.15s, text-decoration-color 0.15s;
+    }
+    a:hover {
+      color: var(--accent);
+      text-decoration-color: currentColor;
+    }
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 46rem;
+      margin-inline: auto;
+      padding-inline: clamp(1.25rem, 5vw, 2rem);
+    }
+
+    /* Header */
+    .site-header {
+      padding-block: 1.75rem;
+    }
+    .site-header .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 1.25rem;
+    }
+    .site-name {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .site-nav a {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.25rem 0;
+      border-bottom: 1px solid transparent;
+    }
+    .site-nav a:hover {
+      color: var(--accent);
+      border-bottom-color: currentColor;
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      padding-block: clamp(3rem, 12vh, 7rem) 4rem;
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+      font-weight: 300;
+      font-size: clamp(2.6rem, 8vw, 4.75rem);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 34rem;
+      font-size: clamp(1.15rem, 2.5vw, 1.35rem);
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    /* The one distinctive element: interests written as a grammar production */
+    .production {
+      margin: clamp(3.5rem, 10vh, 5.5rem) 0 0;
+      padding: 0;
+      list-style: none;
+      font-family: var(--mono);
+      font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+      line-height: 1.5;
+      border-left: 2px solid var(--accent);
+      padding-left: clamp(1rem, 3vw, 1.5rem);
+    }
+    .production li {
+      display: grid;
+      grid-template-columns: 7.5ch 3.5ch 1fr;
+      column-gap: 0.5ch;
+      padding-block: 0.35rem;
+    }
+    .production .lhs {
+      color: var(--muted);
+    }
+    .production .op {
+      color: var(--muted);
+    }
+    .production .rhs {
+      color: var(--string);
+    }
+    .production .q {
+      color: var(--muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 1.5rem 2.5rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .site-footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--rule);
+      padding-top: 1.25rem;
+    }
+
+    @media (max-width: 30rem) {
+      .production li {
+        grid-template-columns: 6ch 3ch 1fr;
+      }
+    }
+
+    @media print {
+      body { background: #fff; color: #000; }
+      .site-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="/">nirajandata</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/grammar">Grammar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <h1>Hello, I’m a developer.</h1>
+      <p class="lead">Exploring the intersection of programming languages, compilers, and computer systems.</p>
+
+      <ul class="production" aria-label="Areas of interest">
+        <li>
+          <span class="lhs">interest</span>
+          <span class="op" aria-hidden="true">::=</span>
+          <span class="rhs"><span class="q" aria-hidden="true">“</span>Modern C++<span class="q" aria-hidden="true">”</span></span>
+        </li>
+        <li>
+          <span class="lhs" aria-hidden="true"></span>
+          <span class="op" aria-hidden="true">|</span>
+          <span class="rhs"><span class="q" aria-hidden="true">“</span>Compilers<span class="q" aria-hidden="true">”</span></span>
+        </li>
+        <li>
+          <span class="lhs" aria-hidden="true"></span>
+          <span class="op" aria-hidden="true">|</span>
+          <span class="rhs"><span class="q" aria-hidden="true">“</span>Formal verification<span class="q" aria-hidden="true">”</span></span>
+        </li>
+        <li>
+          <span class="lhs" aria-hidden="true"></span>
+          <span class="op" aria-hidden="true">|</span>
+          <span class="rhs"><span class="q" aria-hidden="true">“</span>Systems<span class="q" aria-hidden="true">”</span></span>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Nirajan Dhakal</span>
+      <a href="https://github.com/nirajandata" rel="me">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    try { document.getElementById("year").textContent = new Date().getFullYear(); } catch (e) {}
+  </script>
+</body>
+</html>
